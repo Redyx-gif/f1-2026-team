@@ -40,37 +40,37 @@
       z-index: 0;
       pointer-events: none;
     }
-    #bgCamVideo.mirror {
-      transform: scaleX(-1);
-    }
-    body.cam-active {
-      background: #000;
-    }
-    body.cam-active #bgCamVideo {
-      display: block;
-    }
+    #bgCamVideo.mirror { transform: scaleX(-1); }
+
+    body.cam-active { background: #000; }
+    body.cam-active #bgCamVideo { display: block; }
     body.cam-active .phone {
-      background: rgba(15, 23, 42, 0.68);
-      border-color: rgba(225, 6, 0, 0.85);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      padding: 6px 4px 10px;
     }
-    body.cam-active .status-bar,
-    body.cam-active .standings-panel,
-    body.cam-active .standings-col,
-    body.cam-active .mini-btn {
-      background: rgba(15, 23, 42, 0.82);
+    body.cam-active .equipped-chip,
+    body.cam-active .section-title,
+    body.cam-active .circuits-row,
+    body.cam-active .mini-actions,
+    body.cam-active .status-bar {
+      display: none;
     }
-    body.cam-active .circuit-box {
-      background: rgba(229, 231, 235, 0.86);
-    }
-    body.cam-active .circuit-box.classic {
-      background: rgba(254, 243, 199, 0.9);
+    body.cam-active .slot-label,
+    body.cam-active .slot-name {
+      text-shadow: 0 1px 6px rgba(0,0,0,.95);
+      font-size: 0.62rem;
+      min-height: 20px;
+      height: auto;
     }
     body.cam-active .card {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.42);
+      border-width: 2px;
     }
-    body.cam-active .drawer {
-      background: rgba(18, 22, 34, 0.94);
-    }
+    body.cam-active .card-inner svg { opacity: 0.88; }
+    body.cam-active .controls button { opacity: 0.88; }
+    body.cam-active .drawer { background: rgba(18, 22, 34, 0.92); }
 
     .shell {
       position: relative;
@@ -113,7 +113,7 @@
       font-style: italic;
     }
     .cam-btn {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.9);
       color: #f8fafc;
       border: 1px solid #475569;
       border-radius: 999px;
@@ -308,7 +308,6 @@
       font-weight: 900;
       letter-spacing: 0.3px;
       margin: 4px 0 8px;
-      text-shadow: 0 2px 8px rgba(0,0,0,.9);
     }
     .circuits-row {
       display: grid;
@@ -376,7 +375,6 @@
       align-items: flex-end;
       justify-content: center;
       margin-bottom: 2px;
-      text-shadow: 0 2px 6px rgba(0,0,0,.95);
     }
     .slot-name {
       font-size: 0.63rem;
@@ -389,7 +387,6 @@
       text-align: center;
       line-height: 1.08;
       margin-bottom: 4px;
-      text-shadow: 0 2px 6px rgba(0,0,0,.95);
     }
     .card {
       width: 100%;
@@ -464,7 +461,7 @@
     }
     .standings-panel {
       display: none;
-      background: #0e121b;
+      background: rgba(14, 18, 27, 0.92);
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 9px;
