@@ -59,6 +59,11 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .badge-live {
       background: var(--red);
       color: #fff;
@@ -66,6 +71,17 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-style: italic;
+    }
+    .cam-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .credits-pill {
       background: #1f1a0c;
@@ -113,15 +129,21 @@
     .tab-heritage { background: linear-gradient(180deg, #f59e0b, #b45309); color: #111; }
     .tab-reserves { background: linear-gradient(180deg, #06b6d4, #1d4ed8); color: #fff; }
 
-    .drawer-backdrop {
+    .drawer-backdrop, .cam-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,.68);
+      background: rgba(0,0,0,.72);
       z-index: 40;
       justify-content: flex-end;
     }
-    .drawer-backdrop.open { display: flex; }
+    .cam-backdrop {
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .drawer-backdrop.open, .cam-backdrop.open { display: flex; }
     .drawer {
       width: min(380px, 93vw);
       height: 100%;
@@ -239,6 +261,80 @@
     .shop-btn.buy:disabled { opacity: 0.4; cursor: not-allowed; }
     .shop-btn.equip { background: #2563eb; color: #fff; }
     .shop-btn.equipped { background: var(--green); color: #fff; }
+
+    /* Filtre caméra avant */
+    .cam-box {
+      width: 100%;
+      max-width: 400px;
+      background: #121622;
+      border: 2px solid var(--red);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.85);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .cam-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #07090f;
+      border: 2px solid #334155;
+    }
+    #camVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+    .cam-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      border: 3px solid rgba(225, 6, 0, 0.8);
+      border-radius: 14px;
+    }
+    .cam-top {
+      align-self: flex-start;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .cam-bottom {
+      background: rgba(11, 12, 16, 0.84);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .cam-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cam-actions button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    #snapBtn { background: var(--gold); color: #111; }
+    #closeCamBtn { background: #334155; color: #fff; }
 
     .section-title {
       text-align: center;
@@ -437,7 +533,10 @@
           <span class="badge-live">F1 2026</span>
           <span class="equipped-chip" id="equippedChip">Icône : Aucune</span>
         </div>
-        <span class="credits-pill" id="creditsPill">0 CR</span>
+        <div class="top-right">
+          <button class="cam-btn" id="openCamBtn" type="button">📷 Cam</button>
+          <span class="credits-pill" id="creditsPill">0 CR</span>
+        </div>
       </div>
 
       <div class="section-title">Racing Circuits:</div>
@@ -478,6 +577,25 @@
       <button class="side-tab tab-icons" id="openIconsBtn" type="button">★ ICÔNES</button>
       <button class="side-tab tab-heritage" id="openHeritageBtn" type="button">🏛️ HÉRITAGE</button>
       <button class="side-tab tab-reserves" id="openReservesBtn" type="button">🧪 RÉSERVES</button>
+    </div>
+  </div>
+
+  <!-- Filtre Caméra Avant -->
+  <div class="cam-backdrop" id="camBackdrop" aria-hidden="true">
+    <div class="cam-box">
+      <div class="cam-stage">
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div class="cam-hud" id="camHud">
+          <div class="cam-top">F1 2026 · FILTRE LIVE</div>
+          <div class="cam-bottom" id="camCaption">Icône : Aucune</div>
+        </div>
+        <canvas id="camCanvas" style="display:none;"></canvas>
+      </div>
+      <div class="cam-actions">
+        <button type="button" id="snapBtn">📸 Capturer</button>
+        <button type="button" id="closeCamBtn">✕ Fermer</button>
+      </div>
+      <img id="camPreview" alt="Aperçu photo" style="display:none;width:100%;border-radius:10px;margin-top:8px;" />
     </div>
   </div>
 
@@ -572,26 +690,22 @@
     ];
 
     const HERITAGE_SHOP = [
-      // Voitures historiques
       { id: "fw14b", cat: "car", slot: "livery", name: "Williams FW14B (1992)", code: "W92", score: 99, price: 210, color: "#facc15", accent: "#1e3a8a" },
       { id: "f312t", cat: "car", slot: "livery", name: "Ferrari 312T (1975)", code: "312", score: 97, price: 185, color: "#dc2626", accent: "#e2e8f0" },
       { id: "mp44", cat: "car", slot: "livery", name: "McLaren MP4/4 (1988)", code: "M88", score: 100, price: 240, color: "#f97316", accent: "#ffffff" },
       { id: "rb19", cat: "car", slot: "livery", name: "Red Bull RB19 (2023)", code: "R23", score: 98, price: 205, color: "#1d4ed8", accent: "#facc15" },
 
-      // Moteurs historiques
       { id: "eng_v12", cat: "engine", slot: "engine", name: "Ferrari Tipo 047 V12", code: "V12", score: 98, price: 175, color: "#dc2626", accent: "#facc15" },
       { id: "eng_rs27", cat: "engine", slot: "engine", name: "Renault RS27 V8", code: "RS27", score: 97, price: 165, color: "#eab308", accent: "#111827" },
       { id: "eng_dfv", cat: "engine", slot: "engine", name: "Cosworth DFV V8", code: "DFV", score: 95, price: 140, color: "#2563eb", accent: "#f8fafc" },
       { id: "eng_ra168", cat: "engine", slot: "engine", name: "Honda RA168E Turbo", code: "RA16", score: 99, price: 195, color: "#f8fafc", accent: "#dc2626" },
 
-      // Staff, Pit Crew & Reliques
       { id: "todt", cat: "staff", slot: "principal", name: "Jean Todt (Ferrari 2004)", code: "TOD", score: 99, price: 195, color: "#dc2626", accent: "#facc15" },
       { id: "brawn", cat: "staff", slot: "principal", name: "Ross Brawn (Brawn 2009)", code: "BRW", score: 97, price: 170, color: "#a3e635", accent: "#111827" },
       { id: "pit_fer04", cat: "staff", slot: "pitstops", name: "Pit Crew Ferrari 2004", code: "P04", score: 98, price: 175, color: "#e10600", accent: "#f8fafc" },
       { id: "pit_rbr", cat: "staff", slot: "pitstops", name: "Pit Crew Red Bull (1.8s)", code: "RBR", score: 99, price: 185, color: "#1e41ff", accent: "#f5c542" },
       { id: "relic_n1", cat: "staff", slot: "relic", name: "Plaque N°1 Historique", code: "N°1", score: 96, price: 120, color: "#f59e0b", accent: "#fef08a" },
 
-      // Anciens tracés
       { id: "hockenheim", cat: "track", slot: "circuit", name: "Hockenheimring Classique", code: "HOC", score: 96, price: 130, path: "M6 25 L36 10 L56 10 L44 19 L54 25 L14 25 Z" },
       { id: "nurburgring", cat: "track", slot: "circuit", name: "Nürburgring GP / Nordschleife", code: "NUR", score: 98, price: 155, path: "M8 22 C14 7, 28 24, 38 11 L55 15 L47 26 L18 26 Z" },
       { id: "sepang", cat: "track", slot: "circuit", name: "Sepang (Malaisie)", code: "SEP", score: 96, price: 135, path: "M10 24 L26 8 L54 11 L46 21 L28 19 L18 26 Z" },
@@ -717,7 +831,19 @@
       reserveEquipped: null
     };
 
+    let camStream = null;
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      const video = document.getElementById("camVideo");
+      if (video) video.srcObject = null;
+    }
+
     function resetAllOnExit() {
+      stopCamera();
       wipeSessionStorage();
       state.credits = 0;
       state.owned.clear();
@@ -1249,6 +1375,7 @@
     const iconsBackdrop = document.getElementById("iconsBackdrop");
     const heritageBackdrop = document.getElementById("heritageBackdrop");
     const reservesBackdrop = document.getElementById("reservesBackdrop");
+    const camBackdrop = document.getElementById("camBackdrop");
 
     document.getElementById("openIconsBtn").addEventListener("click", () => { renderIconsShop(); iconsBackdrop.classList.add("open"); });
     document.getElementById("closeIconsBtn").addEventListener("click", () => iconsBackdrop.classList.remove("open"));
@@ -1261,6 +1388,70 @@
     document.getElementById("openReservesBtn").addEventListener("click", () => { renderReservesShop(); reservesBackdrop.classList.add("open"); });
     document.getElementById("closeReservesBtn").addEventListener("click", () => reservesBackdrop.classList.remove("open"));
     reservesBackdrop.addEventListener("click", (e) => { if (e.target === reservesBackdrop) reservesBackdrop.classList.remove("open"); });
+
+    document.getElementById("openCamBtn").addEventListener("click", async () => {
+      const eq = ICON_SHOP.find(i => i.id === state.equipped);
+      const avg = Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length);
+      const rar = getRarity(avg);
+      document.getElementById("camCaption").textContent =
+        `${eq ? "◆ " + eq.name : state.picks.livery?.name || "Écurie 2026"} · ${avg} OVR (${rar.label}) · ${state.credits} CR`;
+      document.getElementById("camPreview").style.display = "none";
+      camBackdrop.classList.add("open");
+
+      stopCamera();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "user" } },
+          audio: false
+        });
+        document.getElementById("camVideo").srcObject = camStream;
+      } catch {
+        document.getElementById("camCaption").textContent = "Caméra indisponible ou refusée (HTTPS requis).";
+      }
+    });
+
+    document.getElementById("closeCamBtn").addEventListener("click", () => {
+      stopCamera();
+      camBackdrop.classList.remove("open");
+    });
+    camBackdrop.addEventListener("click", (e) => {
+      if (e.target === camBackdrop) {
+        stopCamera();
+        camBackdrop.classList.remove("open");
+      }
+    });
+
+    document.getElementById("snapBtn").addEventListener("click", () => {
+      const video = document.getElementById("camVideo");
+      const canvas = document.getElementById("camCanvas");
+      if (!video.videoWidth) return;
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+
+      ctx.save();
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      ctx.strokeStyle = "#e10600";
+      ctx.lineWidth = Math.max(8, canvas.width * 0.015);
+      ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+      const barH = Math.max(64, canvas.height * 0.11);
+      ctx.fillStyle = "rgba(11, 12, 16, 0.84)";
+      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+
+      ctx.fillStyle = "#facc15";
+      ctx.font = `900 ${Math.round(barH * 0.35)}px system-ui, sans-serif`;
+      ctx.fillText(document.getElementById("camCaption").textContent, 18, canvas.height - barH * 0.36);
+
+      const img = document.getElementById("camPreview");
+      img.src = canvas.toDataURL("image/jpeg", 0.9);
+      img.style.display = "block";
+    });
 
     document.querySelectorAll("#heritageFilters .filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
