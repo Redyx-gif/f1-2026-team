@@ -63,13 +63,10 @@
       min-height: 20px;
       height: auto;
     }
-    body.cam-active .card {
-      background: rgba(255, 255, 255, 0.42);
-      border-width: 2px;
-    }
+    body.cam-active .card { background: rgba(255, 255, 255, 0.42); border-width: 2px; }
     body.cam-active .card-inner svg { opacity: 0.88; }
     body.cam-active .controls button { opacity: 0.88; }
-    body.cam-active .drawer { background: rgba(18, 22, 34, 0.92); }
+    body.cam-active .drawer { background: rgba(18, 22, 34, 0.94); }
 
     .shell {
       position: relative;
@@ -195,6 +192,8 @@
       padding-bottom: 8px;
     }
     .drawer-head h2 { margin: 0; font-size: 1rem; color: #f5d0fe; }
+    .drawer.heritage-drawer .drawer-head h2 { color: #fde68a; }
+    .drawer.reserves-drawer .drawer-head h2 { color: #67e8f9; }
     .close-btn {
       background: #1e2536;
       color: #fff;
@@ -224,6 +223,24 @@
       cursor: pointer;
     }
     .filter-btn.active { background: #f59e0b; color: #111; border-color: #fde68a; }
+    .rarity-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+    .rarity-pill {
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+    .rarity-bronze { background: #5c3a21; color: #fed7aa; border-color: #b45309; }
+    .rarity-silver { background: #334155; color: #f1f5f9; border-color: #cbd5e1; }
+    .rarity-gold   { background: #5a4208; color: #fef08a; border-color: #f5c542; }
+    .rarity-ruby   { background: linear-gradient(135deg, #581c87, #9d174d); color: #fbcfe8; border-color: #f43f5e; }
+
     .shop-card {
       background: rgba(24, 31, 48, 0.92);
       border: 1.5px solid #9d174d;
@@ -234,14 +251,24 @@
       gap: 9px;
       align-items: center;
     }
+    .drawer.heritage-drawer .shop-card { border-color: #78350f; }
+    .drawer.reserves-drawer .shop-card { border-color: #0e7490; }
+    .shop-card.equipped { border-color: #f59e0b; box-shadow: 0 0 14px rgba(245,158,11,.32); }
     .shop-avatar {
       width: 60px; height: 54px; border-radius: 10px; overflow: hidden;
       border: 2px solid #e879f9; background: #0b0f19;
     }
+    .drawer.heritage-drawer .shop-avatar { border-color: #f59e0b; }
+    .drawer.reserves-drawer .shop-avatar { border-color: #22d3ee; }
     .shop-name { font-size: 0.82rem; font-weight: 900; }
     .shop-meta { font-size: 0.66rem; color: #e879f9; margin-top: 2px; font-weight: 700; }
-    .shop-btn { border: 0; border-radius: 8px; padding: 7px 9px; font-size: 0.69rem; font-weight: 900; cursor: pointer; }
+    .drawer.heritage-drawer .shop-meta { color: #fcd34d; }
+    .drawer.reserves-drawer .shop-meta { color: #67e8f9; }
+    .shop-btn { border: 0; border-radius: 8px; padding: 7px 9px; font-size: 0.69rem; font-weight: 900; cursor: pointer; white-space: nowrap; }
     .shop-btn.buy { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
+    .drawer.icons-drawer .shop-btn.buy { background: linear-gradient(135deg, #f43f5e, #9333ea); color: #fff; }
+    .drawer.reserves-drawer .shop-btn.buy { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; }
+    .shop-btn.buy:disabled { opacity: 0.4; cursor: not-allowed; }
     .shop-btn.equip { background: #2563eb; color: #fff; }
     .shop-btn.equipped { background: var(--green); color: #fff; }
 
@@ -263,25 +290,25 @@
       border-radius: 8px; padding: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
     }
 
-    /* Modale Animation GP 30s */
+    /* Modale Live Tracker F1 30s */
     .race-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 16, 0.92);
+      background: rgba(6, 9, 18, 0.94);
       z-index: 60;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
     .race-modal.open { display: flex; }
     .race-box {
       width: 100%;
-      max-width: 440px;
-      background: #111624;
-      border: 2px solid var(--gold);
+      max-width: 470px;
+      background: #0e1320;
+      border: 2px solid var(--red);
       border-radius: 18px;
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -290,34 +317,73 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 0.82rem;
       font-weight: 900;
+      background: linear-gradient(90deg, var(--red), #111827);
+      padding: 7px 10px;
+      border-radius: 10px;
     }
     .race-timer {
-      background: #1e293b;
+      background: #0f172a;
       color: var(--gold);
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid var(--gold);
+      font-size: 0.75rem;
     }
+    .tracker-layout {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .pos-board {
+      background: #141b2c;
+      border: 1px solid #2b3650;
+      border-radius: 10px;
+      padding: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .pos-board-title {
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #253048;
+      padding-bottom: 3px;
+    }
+    .pos-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 3px;
+      border-radius: 5px;
+    }
+    .pos-row.me { background: rgba(245, 197, 66, 0.16); color: var(--gold); }
+    .pos-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .pos-pit { margin-left: auto; font-size: 0.56rem; color: var(--gold); font-weight: 900; }
     #raceCanvas {
       width: 100%;
-      height: 240px;
-      background: #090d16;
-      border-radius: 12px;
+      height: 290px;
+      background: #0b0f1b;
+      border-radius: 10px;
       border: 1px solid #2b354f;
+      display: block;
     }
     .race-ticker {
       font-size: 0.72rem;
-      color: #93c5fd;
+      color: #e2e8f0;
       text-align: center;
       min-height: 18px;
       font-weight: 700;
     }
     .race-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .race-actions button {
-      border: 0; border-radius: 10px; padding: 9px; font-weight: 900; cursor: pointer;
-    }
+    .race-actions button { border: 0; border-radius: 10px; padding: 9px; font-weight: 900; cursor: pointer; }
     .btn-skip { background: #334155; color: #fff; }
     .btn-pit { background: var(--gold); color: #111; }
 
@@ -347,7 +413,7 @@
     .standings-header { font-weight: 900; color: var(--gold); margin-bottom: 4px; text-align: center; }
     .reward-line { text-align: center; font-size: 0.72rem; font-weight: 900; color: #4ade80; margin-bottom: 6px; }
     .standings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .standings-col { background: #151b28; border-radius: 8px; padding: 6px; }
+    .standings-col { background: #151b28; border-radius: 8px; padding: 6px; max-height: 290px; overflow-y: auto; }
     .standings-col h3 { margin: 0 0 4px; font-size: 0.68rem; color: #93c5fd; text-transform: uppercase; }
     .standings-list { margin: 0; padding-left: 16px; line-height: 1.35; }
     .standings-list li.me { color: var(--gold); font-weight: 900; }
@@ -393,7 +459,7 @@
             <ol class="standings-list" id="teamStandings"></ol>
           </div>
           <div class="standings-col">
-            <h3>Pilotes (Top 10)</h3>
+            <h3>Pilotes (24)</h3>
             <ol class="standings-list" id="driverStandings"></ol>
           </div>
         </div>
@@ -417,15 +483,21 @@
     </div>
   </div>
 
-  <!-- Modale Animation GP 30 secondes -->
+  <!-- Modale Live Tracker F1 30s -->
   <div class="race-modal" id="raceModal" aria-hidden="true">
     <div class="race-box">
       <div class="race-head">
-        <span id="raceTitle">GP 2026</span>
+        <span id="raceTitle">LIVE · GP 2026</span>
         <span class="race-timer" id="raceTimer">30.0s</span>
       </div>
-      <canvas id="raceCanvas" width="416" height="240"></canvas>
-      <div class="race-ticker" id="raceTicker">Départ lancé — stratégie pneus en cours</div>
+      <div class="tracker-layout">
+        <div class="pos-board">
+          <div class="pos-board-title">POSITION</div>
+          <div id="posBoardList"></div>
+        </div>
+        <canvas id="raceCanvas" width="318" height="290"></canvas>
+      </div>
+      <div class="race-ticker" id="raceTicker">Départ lancé — 24 monoplaces en piste</div>
       <div class="race-actions">
         <button class="btn-pit" id="pitOrderBtn" type="button">🛠️ Ordre Stand (D1)</button>
         <button class="btn-skip" id="skipRaceBtn" type="button">⏭️ Passer l'anim</button>
@@ -433,13 +505,56 @@
     </div>
   </div>
 
-  <!-- Tiroirs boutiques (inchangés dans leur logique) -->
-  <div class="drawer-backdrop" id="iconsBackdrop"><aside class="drawer icons-drawer"><div class="drawer-head"><h2>Boutique d’icônes</h2><button class="close-btn" id="closeIconsBtn" type="button">✕</button></div><div class="drawer-note">Reset automatique à la fermeture.</div><div id="iconsList" style="display:flex;flex-direction:column;gap:8px;"></div></aside></div>
-  <div class="drawer-backdrop" id="heritageBackdrop"><aside class="drawer heritage-drawer"><div class="drawer-head"><h2>Garage & Héritage</h2><button class="close-btn" id="closeHeritageBtn" type="button">✕</button></div><div class="filter-row" id="heritageFilters"><button class="filter-btn active" data-filter="all" type="button">Tout</button><button class="filter-btn" data-filter="car" type="button">Autos</button><button class="filter-btn" data-filter="engine" type="button">Moteurs</button><button class="filter-btn" data-filter="staff" type="button">Staff</button><button class="filter-btn" data-filter="track" type="button">Tracés</button></div><div id="heritageList" style="display:flex;flex-direction:column;gap:8px;"></div></aside></div>
-  <div class="drawer-backdrop" id="reservesBackdrop"><aside class="drawer reserves-drawer"><div class="drawer-head"><h2>Pilotes de Réserve</h2><button class="close-btn" id="closeReservesBtn" type="button">✕</button></div><div id="reservesList" style="display:flex;flex-direction:column;gap:8px;"></div></aside></div>
+  <!-- Tiroir 1 : Icônes -->
+  <div class="drawer-backdrop" id="iconsBackdrop">
+    <aside class="drawer icons-drawer">
+      <div class="drawer-head"><h2>Boutique d’icônes</h2><button class="close-btn" id="closeIconsBtn" type="button">✕</button></div>
+      <div class="drawer-note">Équiper une icône la place en <strong>Driver 1</strong> (LOCK). Reset complet à la fermeture.</div>
+      <div class="rarity-legend">
+        <div class="rarity-pill rarity-bronze">Bronze : 1–70</div>
+        <div class="rarity-pill rarity-silver">Argent : 71–85</div>
+        <div class="rarity-pill rarity-gold">Or : 86–95</div>
+        <div class="rarity-pill rarity-ruby">Rubis : &gt; 95</div>
+      </div>
+      <div id="iconsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
+  </div>
+
+  <!-- Tiroir 2 : Héritage -->
+  <div class="drawer-backdrop" id="heritageBackdrop">
+    <aside class="drawer heritage-drawer">
+      <div class="drawer-head"><h2>Garage & Héritage</h2><button class="close-btn" id="closeHeritageBtn" type="button">✕</button></div>
+      <div class="drawer-note">Autos, moteurs historiques, staff, pit crews, reliques et tracés classiques.</div>
+      <div class="filter-row" id="heritageFilters">
+        <button class="filter-btn active" data-filter="all" type="button">Tout</button>
+        <button class="filter-btn" data-filter="car" type="button">Autos</button>
+        <button class="filter-btn" data-filter="engine" type="button">Moteurs</button>
+        <button class="filter-btn" data-filter="staff" type="button">Staff</button>
+        <button class="filter-btn" data-filter="track" type="button">Tracés</button>
+      </div>
+      <div id="heritageList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
+  </div>
+
+  <!-- Tiroir 3 : Réserves -->
+  <div class="drawer-backdrop" id="reservesBackdrop">
+    <aside class="drawer reserves-drawer">
+      <div class="drawer-head"><h2>Pilotes de Réserve</h2><button class="close-btn" id="closeReservesBtn" type="button">✕</button></div>
+      <div class="drawer-note">Débloque un réserviste avec tes <strong>CR</strong> et place-le en <strong>Driver 2</strong> (LOCK).</div>
+      <div id="reservesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
+  </div>
 
   <script>
-    // Tous les circuits de la saison F1 2026 (avec points clés pour la boucle + voie des stands)
+    const LEGACY_STORAGE_KEYS = [
+      "f1_2026_icons_save_v1", "f1_2026_icons_save_v2",
+      "f1_2026_icons_save_v3", "f1_2026_icons_save_v4", "f1_2026_icons_save_v5"
+    ];
+    function wipeSessionStorage() {
+      try { LEGACY_STORAGE_KEYS.forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch {}
+    }
+    wipeSessionStorage();
+
     const CIRCUITS = [
       { name: "Melbourne", path: "M10 24 L20 9 L37 7 L54 16 L45 26 L21 26 Z" },
       { name: "Shanghai", path: "M9 22 L28 8 L53 10 L46 24 L18 25 Z" },
@@ -469,19 +584,41 @@
     ];
 
     const ICON_SHOP = [
-      { id: "senna", name: "Ayrton Senna", code: "SEN", num: "12", score: 99, price: 160, color: "#facc15", accent: "#16a34a" },
-      { id: "schumacher", name: "Michael Schumacher", code: "MSC", num: "7", score: 99, price: 200, color: "#e10600", accent: "#f8fafc" },
-      { id: "fangio", name: "Juan Manuel Fangio", code: "FAN", num: "24", score: 100, price: 230, color: "#eab308", accent: "#111827" }
+      { id: "senna", name: "Ayrton Senna", era: "1984–1994", code: "SEN", num: "12", score: 99, price: 160, color: "#facc15", accent: "#16a34a" },
+      { id: "schumacher", name: "Michael Schumacher", era: "1991–2012", code: "MSC", num: "7", score: 99, price: 200, color: "#e10600", accent: "#f8fafc" },
+      { id: "vettel", name: "Sebastian Vettel", era: "2007–2022", code: "VET", num: "5", score: 97, price: 140, color: "#1e41ff", accent: "#f59e0b" },
+      { id: "button", name: "Jenson Button", era: "2000–2017", code: "BUT", num: "22", score: 96, price: 120, color: "#f8fafc", accent: "#2563eb" },
+      { id: "fangio", name: "Juan Manuel Fangio", era: "1950–1958", code: "FAN", num: "24", score: 100, price: 230, color: "#eab308", accent: "#111827" },
+      { id: "prost", name: "Alain Prost", era: "1980–1993", code: "PRO", num: "2", score: 98, price: 150, color: "#ef4444", accent: "#facc15" },
+      { id: "lauda", name: "Niki Lauda", era: "1971–1985", code: "LAU", num: "1", score: 97, price: 150, color: "#dc2626", accent: "#ffffff" }
     ];
+
     const RESERVE_SHOP = [
+      { id: "mick", name: "Mick Schumacher", team: "RES", num: "47", score: 82, price: 75, color: "#334155", accent: "#e10600" },
       { id: "ricciardo", name: "Daniel Ricciardo", team: "RES", num: "3", score: 86, price: 110, color: "#1d4ed8", accent: "#facc15" },
-      { id: "mick", name: "Mick Schumacher", team: "RES", num: "47", score: 82, price: 75, color: "#334155", accent: "#e10600" }
+      { id: "zhou", name: "Zhou Guanyu", team: "RES", num: "24", score: 78, price: 65, color: "#16a34a", accent: "#f8fafc" },
+      { id: "drugovich", name: "Felipe Drugovich", team: "RES", num: "34", score: 77, price: 60, color: "#006f62", accent: "#cedc00" },
+      { id: "pourchaire", name: "Théo Pourchaire", team: "RES", num: "98", score: 76, price: 55, color: "#dc2626", accent: "#111827" }
     ];
+
     const HERITAGE_SHOP = [
-      { id: "mp44", cat: "car", slot: "livery", name: "McLaren MP4/4", code: "M88", score: 100, price: 240, color: "#f97316", accent: "#fff" },
-      { id: "eng_v12", cat: "engine", slot: "engine", name: "Ferrari V12", code: "V12", score: 98, price: 175, color: "#dc2626", accent: "#facc15" },
-      { id: "todt", cat: "staff", slot: "principal", name: "Jean Todt", code: "TOD", score: 99, price: 195, color: "#dc2626", accent: "#facc15" },
-      { id: "pit_rbr", cat: "staff", slot: "pitstops", name: "Pit Crew Red Bull", code: "RBR", score: 99, price: 185, color: "#1e41ff", accent: "#f5c542" }
+      { id: "fw14b", cat: "car", slot: "livery", name: "Williams FW14B (1992)", code: "W92", score: 99, price: 210, color: "#facc15", accent: "#1e3a8a" },
+      { id: "f312t", cat: "car", slot: "livery", name: "Ferrari 312T (1975)", code: "312", score: 97, price: 185, color: "#dc2626", accent: "#e2e8f0" },
+      { id: "mp44", cat: "car", slot: "livery", name: "McLaren MP4/4 (1988)", code: "M88", score: 100, price: 240, color: "#f97316", accent: "#ffffff" },
+      { id: "rb19", cat: "car", slot: "livery", name: "Red Bull RB19 (2023)", code: "R23", score: 98, price: 205, color: "#1d4ed8", accent: "#facc15" },
+      { id: "eng_v12", cat: "engine", slot: "engine", name: "Ferrari Tipo 047 V12", code: "V12", score: 98, price: 175, color: "#dc2626", accent: "#facc15" },
+      { id: "eng_rs27", cat: "engine", slot: "engine", name: "Renault RS27 V8", code: "RS27", score: 97, price: 165, color: "#eab308", accent: "#111827" },
+      { id: "eng_dfv", cat: "engine", slot: "engine", name: "Cosworth DFV V8", code: "DFV", score: 95, price: 140, color: "#2563eb", accent: "#f8fafc" },
+      { id: "eng_ra168", cat: "engine", slot: "engine", name: "Honda RA168E Turbo", code: "RA16", score: 99, price: 195, color: "#f8fafc", accent: "#dc2626" },
+      { id: "todt", cat: "staff", slot: "principal", name: "Jean Todt (Ferrari 2004)", code: "TOD", score: 99, price: 195, color: "#dc2626", accent: "#facc15" },
+      { id: "brawn", cat: "staff", slot: "principal", name: "Ross Brawn (Brawn 2009)", code: "BRW", score: 97, price: 170, color: "#a3e635", accent: "#111827" },
+      { id: "pit_fer04", cat: "staff", slot: "pitstops", name: "Pit Crew Ferrari 2004", code: "P04", score: 98, price: 175, color: "#e10600", accent: "#f8fafc" },
+      { id: "pit_rbr", cat: "staff", slot: "pitstops", name: "Pit Crew Red Bull (1.8s)", code: "RBR", score: 99, price: 185, color: "#1e41ff", accent: "#f5c542" },
+      { id: "relic_n1", cat: "staff", slot: "relic", name: "Plaque N°1 Historique", code: "N°1", score: 96, price: 120, color: "#f59e0b", accent: "#fef08a" },
+      { id: "hockenheim", cat: "track", slot: "circuit", name: "Hockenheimring Classique", code: "HOC", score: 96, price: 130, path: "M6 25 L36 10 L56 10 L44 19 L54 25 L14 25 Z" },
+      { id: "nurburgring", cat: "track", slot: "circuit", name: "Nürburgring GP / Nordschleife", code: "NUR", score: 98, price: 155, path: "M8 22 C14 7, 28 24, 38 11 L55 15 L47 26 L18 26 Z" },
+      { id: "sepang", cat: "track", slot: "circuit", name: "Sepang (Malaisie)", code: "SEP", score: 96, price: 135, path: "M10 24 L26 8 L54 11 L46 21 L28 19 L18 26 Z" },
+      { id: "istanbul", cat: "track", slot: "circuit", name: "Istanbul Park (T8)", code: "IST", score: 97, price: 145, path: "M9 20 C20 6, 42 6, 54 18 L38 26 L18 25 Z" }
     ];
 
     const TEAMS_2026 = [
@@ -491,29 +628,51 @@
       { code: "MER", name: "Mercedes", base: 91, color: "#00d2be", accent: "#111" },
       { code: "AST", name: "Aston Martin", base: 88, color: "#006f62", accent: "#cedc00" },
       { code: "WIL", name: "Williams", base: 85, color: "#005aff", accent: "#38bdf8" },
-      { code: "VCB", name: "Racing Bulls", base: 76, color: "#2563eb", accent: "#fff" },
+      { code: "VCB", name: "Racing Bulls (VCARB)", base: 76, color: "#2563eb", accent: "#fff" },
       { code: "AUD", name: "Audi F1", base: 78, color: "#dc2626", accent: "#111" },
       { code: "ALP", name: "Alpine", base: 72, color: "#0090ff", accent: "#ff5ca8" },
       { code: "HAA", name: "Haas F1", base: 70, color: "#334155", accent: "#e10600" },
       { code: "CAD", name: "Cadillac F1", base: 68, color: "#0f172a", accent: "#e2e8f0" }
     ];
 
-    const ALL_DRIVERS = [
-      { name: "Max Verstappen", team: "RBR", num: "3", score: 95, color: "#1e41ff", accent: "#f5c542" },
-      { name: "Kimi Antonelli", team: "MER", num: "12", score: 95, color: "#00d2be", accent: "#111" },
-      { name: "Charles Leclerc", team: "FER", num: "16", score: 93, color: "#e10600", accent: "#fff" },
-      { name: "Lewis Hamilton", team: "FER", num: "44", score: 94, color: "#e10600", accent: "#f5c542" },
-      { name: "Lando Norris", team: "MCL", num: "1", score: 94, color: "#ff8700", accent: "#111" },
-      { name: "Oscar Piastri", team: "MCL", num: "81", score: 92, color: "#ff8700", accent: "#111" },
-      { name: "George Russell", team: "MER", num: "63", score: 92, color: "#00d2be", accent: "#111" },
-      { name: "Isack Hadjar", team: "VCB", num: "6", score: 86, color: "#2563eb", accent: "#fff" },
-      { name: "Fernando Alonso", team: "AST", num: "14", score: 89, color: "#006f62", accent: "#cedc00" },
-      { name: "Carlos Sainz", team: "WIL", num: "55", score: 88, color: "#005aff", accent: "#fff" }
+    // 22 pilotes de la grille (11 écuries x 2)
+    const GRID_22_DRIVERS = [
+      { name: "Max Verstappen", tag: "VER", team: "RBR", num: "3", score: 95, color: "#1e41ff", accent: "#f5c542" },
+      { name: "Isack Hadjar", tag: "HAD", team: "RBR", num: "6", score: 86, color: "#1e41ff", accent: "#f5c542" },
+      { name: "Charles Leclerc", tag: "LEC", team: "FER", num: "16", score: 93, color: "#e10600", accent: "#fff" },
+      { name: "Lewis Hamilton", tag: "HAM", team: "FER", num: "44", score: 94, color: "#e10600", accent: "#f5c542" },
+      { name: "Lando Norris", tag: "NOR", team: "MCL", num: "1", score: 94, color: "#ff8700", accent: "#111" },
+      { name: "Oscar Piastri", tag: "PIA", team: "MCL", num: "81", score: 92, color: "#ff8700", accent: "#111" },
+      { name: "George Russell", tag: "RUS", team: "MER", num: "63", score: 92, color: "#00d2be", accent: "#111" },
+      { name: "Kimi Antonelli", tag: "ANT", team: "MER", num: "12", score: 95, color: "#00d2be", accent: "#111" },
+      { name: "Fernando Alonso", tag: "ALO", team: "AST", num: "14", score: 89, color: "#006f62", accent: "#cedc00" },
+      { name: "Lance Stroll", tag: "STR", team: "AST", num: "18", score: 70, color: "#006f62", accent: "#cedc00" },
+      { name: "Carlos Sainz", tag: "SAI", team: "WIL", num: "55", score: 88, color: "#005aff", accent: "#fff" },
+      { name: "Alex Albon", tag: "ALB", team: "WIL", num: "23", score: 83, color: "#005aff", accent: "#38bdf8" },
+      { name: "Liam Lawson", tag: "LAW", team: "VCB", num: "30", score: 76, color: "#2563eb", accent: "#fff" },
+      { name: "Arvid Lindblad", tag: "LIN", team: "VCB", num: "41", score: 72, color: "#1d4ed8", accent: "#fff" },
+      { name: "Nico Hülkenberg", tag: "HUL", team: "AUD", num: "27", score: 78, color: "#dc2626", accent: "#111" },
+      { name: "Gabriel Bortoleto", tag: "BOR", team: "AUD", num: "5", score: 73, color: "#ef4444", accent: "#111" },
+      { name: "Pierre Gasly", tag: "GAS", team: "ALP", num: "10", score: 77, color: "#0090ff", accent: "#ff5ca8" },
+      { name: "Franco Colapinto", tag: "COL", team: "ALP", num: "43", score: 71, color: "#0284c7", accent: "#f472b6" },
+      { name: "Esteban Ocon", tag: "OCO", team: "HAA", num: "31", score: 75, color: "#e2e8f0", accent: "#e10600" },
+      { name: "Oliver Bearman", tag: "BEA", team: "HAA", num: "87", score: 74, color: "#cbd5e1", accent: "#111" },
+      { name: "Sergio Pérez", tag: "PER", team: "CAD", num: "11", score: 74, color: "#334155", accent: "#e2e8f0" },
+      { name: "Valtteri Bottas", tag: "BOT", team: "CAD", num: "77", score: 73, color: "#475569", accent: "#38bdf8" }
+    ];
+
+    const RESERVE_POOL_EXTRA = [
+      { name: "Mick Schumacher", tag: "MSC", team: "RES", num: "47", score: 82, color: "#a855f7", accent: "#e10600" },
+      { name: "Daniel Ricciardo", tag: "RIC", team: "RES", num: "3", score: 86, color: "#38bdf8", accent: "#facc15" },
+      { name: "Zhou Guanyu", tag: "ZHO", team: "RES", num: "24", score: 78, color: "#22c55e", accent: "#f8fafc" },
+      { name: "Felipe Drugovich", tag: "DRU", team: "RES", num: "34", score: 77, color: "#14b8a6", accent: "#cedc00" },
+      { name: "Théo Pourchaire", tag: "POU", team: "RES", num: "98", score: 76, color: "#f43f5e", accent: "#111827" },
+      { name: "Jack Doohan", tag: "DOO", team: "RES", num: "7", score: 72, color: "#60a5fa", accent: "#f472b6" }
     ];
 
     const POOL = {
-      driver1: ALL_DRIVERS,
-      driver2: ALL_DRIVERS,
+      driver1: GRID_22_DRIVERS,
+      driver2: GRID_22_DRIVERS,
       principal: TEAMS_2026.map(t => ({ name: `${t.code} Principal`, team: t.code, score: t.base, color: t.color, accent: t.accent })),
       engine: TEAMS_2026.slice(0, 6).map(t => ({ name: `${t.code} PU`, team: t.code, score: t.base, color: t.color, accent: t.accent })),
       livery: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent })),
@@ -546,7 +705,8 @@
       heritageEquipped: {},
       heritageFilter: "all",
       reserveOwned: new Set(),
-      reserveEquipped: null
+      reserveEquipped: null,
+      lastDriverStandings: []
     };
 
     // Caméra
@@ -583,12 +743,168 @@
       try { await startBgCam(camFacing === "user" ? "environment" : "user"); } catch {}
     });
 
+    window.addEventListener("pagehide", () => { stopBgCam(); wipeSessionStorage(); });
+
     const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const getRarity = (s) => s > 95 ? { cls: "rarity-ruby", label: "RUBIS" } : s > 85 ? { cls: "rarity-gold", label: "OR" } : s > 70 ? { cls: "rarity-silver", label: "ARGENT" } : { cls: "rarity-bronze", label: "BRONZE" };
+
+    function applyEquippedGear() {
+      const eqIcon = ICON_SHOP.find(i => i.id === state.equipped);
+      if (eqIcon) {
+        state.picks.driver1 = { name: eqIcon.name, tag: eqIcon.code, team: eqIcon.code, num: eqIcon.num, score: eqIcon.score, color: eqIcon.color, accent: eqIcon.accent, isIcon: true };
+        state.locked.driver1 = true;
+      }
+      const eqRes = RESERVE_SHOP.find(r => r.id === state.reserveEquipped);
+      if (eqRes) {
+        state.picks.driver2 = { name: eqRes.name, tag: eqRes.num, team: eqRes.team, num: eqRes.num, score: eqRes.score, color: eqRes.color, accent: eqRes.accent, isReserve: true };
+        state.locked.driver2 = true;
+      }
+      ["livery", "principal", "engine", "pitstops"].forEach(slotKey => {
+        const hId = state.heritageEquipped[slotKey];
+        const item = HERITAGE_SHOP.find(h => h.id === hId);
+        if (item) {
+          state.picks[slotKey] = { name: item.name, tag: item.code, team: item.code, score: item.score, color: item.color, accent: item.accent, isHeritage: true };
+          state.locked[slotKey] = true;
+        }
+      });
+      const hTrack = HERITAGE_SHOP.find(h => h.id === state.heritageEquipped.circuit);
+      if (hTrack && state.circuits.length) {
+        state.circuits[0] = { name: hTrack.name, path: hTrack.path, isClassic: true };
+      }
+    }
+
+    // Construit les 24 pilotes : 22 grille (avec remplacement par réserviste si pris en D1/D2) + 2 pilotes de notre écurie
+    function build24Drivers() {
+      const d1 = state.picks.driver1;
+      const d2 = state.picks.driver2;
+      const usedNames = new Set([d1.name, d2.name]);
+      const reserveQueue = [...RESERVE_POOL_EXTRA];
+
+      const grid22 = GRID_22_DRIVERS.map(drv => {
+        if (!usedNames.has(drv.name)) return { ...drv, isMine: false };
+        const sub = reserveQueue.shift() || { name: "Réserviste FIA", tag: "RES", team: "RES", num: "99", score: 74, color: "#a855f7", accent: "#fff" };
+        return { ...sub, name: `${sub.name} (Res.)`, isMine: false };
+      });
+
+      const mine2 = [
+        { ...d1, tag: d1.tag || d1.name.slice(0, 3).toUpperCase(), isMine: true, labelMine: "D1" },
+        { ...d2, tag: d2.tag || d2.name.slice(0, 3).toUpperCase(), isMine: true, labelMine: "D2" }
+      ];
+      return [...grid22, ...mine2];
+    }
+
+    function renderLegendSvg(icon) {
+      return `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#101726"/><circle cx="30" cy="22" r="10" fill="#e8be9e"/><path d="M12 60 C12 38, 48 38, 48 60 Z" fill="${icon.color}"/><rect x="8" y="4" width="44" height="10" rx="4" fill="${icon.accent}"/><text x="30" y="12" text-anchor="middle" fill="#111" font-size="7.5" font-weight="900">${icon.code}</text></svg>`;
+    }
+
+    function renderHeritageSvg(item) {
+      if (item.cat === "track") {
+        return `<svg viewBox="0 0 64 34" width="100%" height="100%"><rect width="64" height="34" fill="#fef3c7"/><path d="${item.path}" fill="none" stroke="#92400e" stroke-width="2.8"/></svg>`;
+      }
+      return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#0f172a"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/><rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/></svg>`;
+    }
+
+    function renderArt(kind, item) {
+      if (kind === "person") {
+        const numBadge = item.num ? `<rect x="62" y="6" width="22" height="16" rx="4" fill="#0f172a"/><text x="73" y="18" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">${item.num}</text>` : "";
+        return `<svg viewBox="0 0 90 76" width="100%" height="100%"><rect width="90" height="76" fill="#f1f5f9"/><circle cx="45" cy="24" r="13" fill="#e8be9e"/><path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/><path d="M32 56 L45 68 L58 56" fill="none" stroke="${item.accent}" stroke-width="3.5"/>${numBadge}</svg>`;
+      }
+      if (kind === "car") {
+        return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#f8fafc"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/><rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/></svg>`;
+      }
+      return `<svg viewBox="0 0 150 64" width="100%" height="100%"><rect x="6" y="8" width="138" height="48" rx="8" fill="#0f172a"/><circle cx="36" cy="32" r="14" fill="${item.color}" stroke="${item.accent}" stroke-width="2.5"/><text x="96" y="39" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${item.team}</text></svg>`;
+    }
+
+    function renderEconomyBar() {
+      document.getElementById("creditsPill").textContent = `${state.credits} CR`;
+      const eq = ICON_SHOP.find(i => i.id === state.equipped);
+      const hCount = Object.keys(state.heritageEquipped).length;
+      document.getElementById("equippedChip").textContent = eq ? `◆ ${eq.name}` : hCount ? `🏛️ ${hCount} pièce(s)` : state.reserveEquipped ? "🧪 Réserve D2" : "Icône : Aucune";
+    }
+
+    function renderIconsShop() {
+      const list = document.getElementById("iconsList");
+      list.innerHTML = ICON_SHOP.map(icon => {
+        const owned = state.owned.has(icon.id);
+        const equipped = state.equipped === icon.id;
+        let btn = `<button class="shop-btn buy" data-buy-icon="${icon.id}" ${state.credits >= icon.price ? "" : "disabled"}>${icon.price} CR</button>`;
+        if (equipped) btn = `<button class="shop-btn equipped" data-eq-icon="${icon.id}">D1 Équipé</button>`;
+        else if (owned) btn = `<button class="shop-btn equip" data-eq-icon="${icon.id}">Placer D1</button>`;
+        return `<div class="shop-card ${equipped ? "equipped" : ""}"><div class="shop-avatar">${renderLegendSvg(icon)}</div><div><div class="shop-name">${icon.name}</div><div class="shop-meta">RUBIS · ${icon.score} OVR · ${icon.era}</div></div>${btn}</div>`;
+      }).join("");
+      list.querySelectorAll("[data-buy-icon]").forEach(b => b.addEventListener("click", () => {
+        const icon = ICON_SHOP.find(i => i.id === b.dataset.buyIcon);
+        if (!icon || state.owned.has(icon.id) || state.credits < icon.price) return;
+        state.credits -= icon.price; state.owned.add(icon.id); state.equipped = icon.id;
+        applyEquippedGear(); renderAllShops(); render();
+      }));
+      list.querySelectorAll("[data-eq-icon]").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.eqIcon;
+        if (state.equipped === id) { state.equipped = null; state.locked.driver1 = false; state.picks.driver1 = pickRandom(GRID_22_DRIVERS); }
+        else { state.equipped = id; applyEquippedGear(); }
+        renderAllShops(); render();
+      }));
+    }
+
+    function renderHeritageShop() {
+      const list = document.getElementById("heritageList");
+      const items = HERITAGE_SHOP.filter(h => state.heritageFilter === "all" || h.cat === state.heritageFilter);
+      list.innerHTML = items.map(item => {
+        const owned = state.heritageOwned.has(item.id);
+        const equipped = state.heritageEquipped[item.slot] === item.id;
+        let btn = `<button class="shop-btn buy" data-buy-h="${item.id}" ${state.credits >= item.price ? "" : "disabled"}>${item.price} CR</button>`;
+        if (equipped) btn = `<button class="shop-btn equipped" data-eq-h="${item.id}">Équipé</button>`;
+        else if (owned) btn = `<button class="shop-btn equip" data-eq-h="${item.id}">Équiper</button>`;
+        return `<div class="shop-card ${equipped ? "equipped" : ""}"><div class="shop-avatar">${renderHeritageSvg(item)}</div><div><div class="shop-name">${item.name}</div><div class="shop-meta">${item.slot.toUpperCase()} · ${item.score} OVR</div></div>${btn}</div>`;
+      }).join("");
+      list.querySelectorAll("[data-buy-h]").forEach(b => b.addEventListener("click", () => {
+        const item = HERITAGE_SHOP.find(h => h.id === b.dataset.buyH);
+        if (!item || state.heritageOwned.has(item.id) || state.credits < item.price) return;
+        state.credits -= item.price; state.heritageOwned.add(item.id); state.heritageEquipped[item.slot] = item.id;
+        applyEquippedGear(); renderAllShops(); render();
+      }));
+      list.querySelectorAll("[data-eq-h]").forEach(b => b.addEventListener("click", () => {
+        const item = HERITAGE_SHOP.find(h => h.id === b.dataset.eqH);
+        if (!item) return;
+        if (state.heritageEquipped[item.slot] === item.id) {
+          delete state.heritageEquipped[item.slot];
+          if (item.slot === "circuit") rollCircuits();
+          else if (item.slot !== "relic") { state.locked[item.slot] = false; state.picks[item.slot] = pickRandom(POOL[item.slot]); }
+        } else { state.heritageEquipped[item.slot] = item.id; applyEquippedGear(); }
+        renderAllShops(); render();
+      }));
+    }
+
+    function renderReservesShop() {
+      const list = document.getElementById("reservesList");
+      list.innerHTML = RESERVE_SHOP.map(r => {
+        const owned = state.reserveOwned.has(r.id);
+        const equipped = state.reserveEquipped === r.id;
+        let btn = `<button class="shop-btn buy" data-buy-r="${r.id}" ${state.credits >= r.price ? "" : "disabled"}>${r.price} CR</button>`;
+        if (equipped) btn = `<button class="shop-btn equipped" data-eq-r="${r.id}">D2 Équipé</button>`;
+        else if (owned) btn = `<button class="shop-btn equip" data-eq-r="${r.id}">Placer D2</button>`;
+        return `<div class="shop-card ${equipped ? "equipped" : ""}"><div class="shop-avatar">${renderArt("person", r)}</div><div><div class="shop-name">${r.name}</div><div class="shop-meta">${r.score} OVR · #${r.num}</div></div>${btn}</div>`;
+      }).join("");
+      list.querySelectorAll("[data-buy-r]").forEach(b => b.addEventListener("click", () => {
+        const r = RESERVE_SHOP.find(x => x.id === b.dataset.buyR);
+        if (!r || state.reserveOwned.has(r.id) || state.credits < r.price) return;
+        state.credits -= r.price; state.reserveOwned.add(r.id); state.reserveEquipped = r.id;
+        applyEquippedGear(); renderAllShops(); render();
+      }));
+      list.querySelectorAll("[data-eq-r]").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.eqR;
+        if (state.reserveEquipped === id) { state.reserveEquipped = null; state.locked.driver2 = false; state.picks.driver2 = pickRandom(GRID_22_DRIVERS); }
+        else { state.reserveEquipped = id; applyEquippedGear(); }
+        renderAllShops(); render();
+      }));
+    }
+
+    function renderAllShops() { renderEconomyBar(); renderIconsShop(); renderHeritageShop(); renderReservesShop(); }
 
     function rollCircuits() {
       state.circuits = [...CIRCUITS].sort(() => Math.random() - 0.5).slice(0, 3);
       state.results = [null, null, null];
+      applyEquippedGear();
       document.getElementById("standingsPanel").className = "standings-panel";
       render();
     }
@@ -596,6 +912,7 @@
     function startSpin() {
       clearInterval(state.timer);
       state.mode = "spin";
+      applyEquippedGear();
       state.timer = setInterval(() => {
         ALL_SLOTS.forEach(s => { if (!state.locked[s.key]) state.picks[s.key] = pickRandom(POOL[s.key]); });
         render();
@@ -607,6 +924,7 @@
       clearInterval(state.timer);
       ALL_SLOTS.forEach(s => { state.locked[s.key] = false; state.picks[s.key] = pickRandom(POOL[s.key]); });
       rollCircuits();
+      applyEquippedGear();
       document.getElementById("ratingBtn").textContent = "Note : en cours...";
       startSpin();
     }
@@ -621,126 +939,185 @@
     function onCardClick(key) {
       if (state.mode !== "pick" || state.locked[key]) return;
       state.locked[key] = true;
-      if (ALL_SLOTS.every(s => state.locked[s.key])) {
-        runAnimatedSeason();
-      } else {
-        startSpin();
-      }
+      if (ALL_SLOTS.every(s => state.locked[s.key])) runAnimatedSeason();
+      else startSpin();
     }
 
-    // Animation 30s sur Canvas (10s par GP, points qui tournent + voie des stands + dépassements)
-    let raceRaf = null, raceResolve = null, forcePitBoost = 0;
+    // Live Tracker F1 30s (10s par GP, 24 monoplaces, voie des stands, classement live)
+    let raceRaf = null, forcePitBoost = 0;
     const raceModal = document.getElementById("raceModal");
     const raceCanvas = document.getElementById("raceCanvas");
     const ctx = raceCanvas.getContext("2d");
+
+    function samplePathPoints(pathStr, count = 260) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", pathStr);
+      svg.appendChild(p);
+      document.body.appendChild(svg);
+      const len = p.getTotalLength();
+      const pts = [];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < count; i++) {
+        const pt = p.getPointAtLength((i / count) * len);
+        pts.push(pt);
+        minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+        minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+      }
+      document.body.removeChild(svg);
+      return { pts, bounds: { minX, maxX, minY, maxY } };
+    }
 
     function runAnimatedSeason() {
       state.mode = "racing";
       render();
 
-      const effAvg = Math.min(100, Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length));
+      const trackBonus = state.heritageEquipped.circuit ? 2 : 0;
+      const relicBonus = state.heritageEquipped.relic ? 2 : 0;
+      const effAvg = Math.min(100, Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length) + trackBonus + relicBonus);
       const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
-      let total = 0, d1Pts = 0, d2Pts = 0;
 
-      const playGp30s = (idx) => new Promise((resolve) => {
-        raceResolve = resolve;
+      const drivers24 = build24Drivers();
+      const driverPts = new Map(drivers24.map((_, idx) => [idx, 0]));
+      let myTeamTotal = 0;
+
+      const playGp = (idx) => new Promise((resolve) => {
         forcePitBoost = 0;
         const circuit = state.circuits[idx];
-        document.getElementById("raceTitle").textContent = `GP ${idx + 1}/3 — ${circuit.name}`;
+        document.getElementById("raceTitle").textContent = `LIVE · GP ${idx + 1}/3 — ${circuit.name}`;
         raceModal.classList.add("open");
 
-        const totalMs = 10000; // 3 x 10s = 30s au total pour la saison (ou passeable)
+        const { pts, bounds } = samplePathPoints(circuit.path, 240);
+        const w = Math.max(1, bounds.maxX - bounds.minX);
+        const h = Math.max(1, bounds.maxY - bounds.minY);
+        const scale = Math.min((raceCanvas.width - 70) / w, (raceCanvas.height - 80) / h);
+        const ox = (raceCanvas.width - w * scale) / 2 - bounds.minX * scale;
+        const oy = (raceCanvas.height - h * scale) / 2 - bounds.minY * scale;
+
+        const cars = drivers24.map((d, i) => ({
+          idx: i,
+          name: d.name,
+          tag: d.tag || d.name.slice(0, 3).toUpperCase(),
+          color: d.color,
+          isMine: !!d.isMine,
+          score: d.score,
+          prog: (i / 24) * 0.65,
+          laps: 0,
+          baseSpeed: 0.13 + (d.score - 68) * 0.0014 + (Math.random() * 0.015),
+          pitAt: 0.35 + (i % 7) * 0.08,
+          pitDone: false,
+          pitTimer: 0
+        }));
+
+        const gpMs = 10000; // 3 x 10s = 30s
         const start = performance.now();
-
-        const runners = [
-          { label: "D1", color: "#facc15", speed: 0.24 + (state.picks.driver1.score - 70) * 0.0025, prog: 0, pitAt: 0.42, pitDone: false, pitTimer: 0 },
-          { label: "D2", color: "#38bdf8", speed: 0.22 + (state.picks.driver2.score - 70) * 0.0022, prog: 0.04, pitAt: 0.56, pitDone: false, pitTimer: 0 },
-          { label: "R1", color: "#ef4444", speed: 0.255, prog: 0.08, pitAt: 0.35, pitDone: false, pitTimer: 0 },
-          { label: "R2", color: "#22c55e", speed: 0.24, prog: 0.12, pitAt: 0.65, pitDone: false, pitTimer: 0 },
-          { label: "R3", color: "#a855f7", speed: 0.23, prog: 0.16, pitAt: 0.48, pitDone: false, pitTimer: 0 }
-        ];
-
-        const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        pathEl.setAttribute("d", circuit.path);
-        const totalLen = pathEl.getTotalLength ? pathEl.getTotalLength() : 160;
+        let lastBoardUpdate = 0;
 
         function frame(now) {
           const elapsed = now - start;
-          const rem = Math.max(0, (30 - (idx * 10 + elapsed / 1000))).toFixed(1);
+          const rem = Math.max(0, 30 - (idx * 10 + elapsed / 1000)).toFixed(1);
           document.getElementById("raceTimer").textContent = `${rem}s`;
 
           ctx.clearRect(0, 0, raceCanvas.width, raceCanvas.height);
 
-          // Tracé principal
+          // Tracé principal + double bordure style F1 Live
           ctx.save();
-          ctx.translate(48, 36);
-          ctx.scale(5.4, 5.4);
-          ctx.strokeStyle = "#475569";
-          ctx.lineWidth = 4.2;
-          ctx.lineJoin = "round";
-          const p2d = new Path2D(circuit.path);
-          ctx.stroke(p2d);
+          ctx.beginPath();
+          pts.forEach((pt, k) => {
+            const x = pt.x * scale + ox;
+            const y = pt.y * scale + oy;
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 13;
+          ctx.stroke();
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 4;
+          ctx.stroke();
 
-          // Ligne de voie des stands (parallèle)
-          ctx.strokeStyle = "rgba(245, 197, 66, 0.35)";
-          ctx.setLineDash([2, 2]);
-          ctx.lineWidth = 1.4;
-          ctx.stroke(p2d);
+          // Voie des stands pointillée
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(245, 197, 66, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
           ctx.setLineDash([]);
 
-          let ticker = `Tour ${Math.min(55, 1 + Math.floor((elapsed / totalMs) * 55))}/55 — Bataille en piste`;
-
-          runners.forEach((r, ri) => {
-            if (r.pitTimer > 0) {
-              r.pitTimer -= 0.016;
-              if (ri === 0) ticker = "🛠️ Driver 1 au stand (changement de pneus) !";
+          // Mise à jour des 24 monoplaces
+          cars.forEach(c => {
+            if (c.pitTimer > 0) {
+              c.pitTimer -= 0.016;
             } else {
-              const boost = ri === 0 ? forcePitBoost * 0.04 : 0;
-              r.prog = (r.prog + (r.speed + boost) * 0.016) % 1;
-              if (!r.pitDone && r.prog > r.pitAt) {
-                r.pitDone = true;
-                r.pitTimer = 1.1;
+              const mineBoost = c.isMine ? (effAvg - 75) * 0.001 + forcePitBoost * 0.015 : 0;
+              const delta = (c.baseSpeed + mineBoost + (Math.random() - 0.48) * 0.02) * 0.016;
+              c.prog += delta;
+              if (c.prog >= 1) { c.prog -= 1; c.laps += 1; }
+              if (!c.pitDone && c.prog >= c.pitAt && c.laps >= 1) {
+                c.pitDone = true;
+                c.pitTimer = 1.1;
               }
             }
+          });
 
-            const pt = pathEl.getPointAtLength ? pathEl.getPointAtLength(r.prog * totalLen) : { x: 30, y: 18 };
-            const yOff = r.pitTimer > 0 ? 3.2 : 0;
+          const ranked = [...cars].sort((a, b) => (b.laps + b.prog) - (a.laps + a.prog));
+
+          // Dessin des points (sans chevauchement d'étiquettes : seuls les 10 premiers + mes 2 pilotes ont un label)
+          ranked.forEach((c, pos) => {
+            const pIdx = Math.floor(c.prog * pts.length) % pts.length;
+            const pt = pts[pIdx];
+            const pitOffset = c.pitTimer > 0 ? 11 : 0;
+            const x = pt.x * scale + ox;
+            const y = pt.y * scale + oy + pitOffset;
 
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y + yOff, ri < 2 ? 3.2 : 2.3, 0, Math.PI * 2);
-            ctx.fillStyle = r.color;
+            ctx.arc(x, y, c.isMine ? 5.5 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = c.color;
             ctx.fill();
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 4px system-ui";
-            ctx.fillText(r.pitTimer > 0 ? "PIT" : r.label, pt.x + 3.6, pt.y + yOff + 1.5);
+            ctx.lineWidth = c.isMine ? 2 : 1;
+            ctx.strokeStyle = c.isMine ? "#facc15" : "#0b0f1b";
+            ctx.stroke();
+
+            if (pos < 8 || c.isMine) {
+              ctx.fillStyle = c.isMine ? "#facc15" : "#e2e8f0";
+              ctx.font = "bold 9px system-ui";
+              ctx.fillText(c.pitTimer > 0 ? "PIT" : c.tag, x + 7, y + 3);
+            }
           });
           ctx.restore();
 
-          document.getElementById("raceTicker").textContent = ticker;
-
-          if (elapsed >= totalMs) {
-            finishGp(idx);
-          } else {
-            raceRaf = requestAnimationFrame(frame);
+          if (now - lastBoardUpdate > 260) {
+            lastBoardUpdate = now;
+            document.getElementById("posBoardList").innerHTML = ranked.slice(0, 14).map((c, rIdx) =>
+              `<div class="pos-row ${c.isMine ? "me" : ""}"><span>${rIdx + 1}</span><span class="pos-dot" style="background:${c.color}"></span><span>${c.tag}</span>${c.pitTimer > 0 ? '<span class="pos-pit">PIT</span>' : ""}</div>`
+            ).join("");
+            const leader = ranked[0];
+            document.getElementById("raceTicker").textContent = `Leader : ${leader.tag} · Tour ${Math.min(58, 1 + Math.floor((elapsed / gpMs) * 58))}/58`;
           }
+
+          if (elapsed >= gpMs) finishGp(ranked);
+          else raceRaf = requestAnimationFrame(frame);
         }
 
-        function finishGp(i) {
+        function finishGp(rankedFinal) {
           cancelAnimationFrame(raceRaf);
           raceModal.classList.remove("open");
-          const expected = Math.max(1, 12.5 - (effAvg - 68) * 0.42 - forcePitBoost);
-          const p1 = Math.max(1, Math.min(18, Math.round(expected + (Math.random() * 6 - 3))));
-          let p2 = Math.max(1, Math.min(20, Math.round(p1 + (Math.random() * 5 - 1))));
-          if (p2 === p1) p2 = Math.min(20, p1 + 1);
-          const pts1 = ptsTable[p1] || 0;
-          const pts2 = ptsTable[p2] || 0;
-          d1Pts += pts1; d2Pts += pts2; total += pts1 + pts2;
-          state.results[i] = { p1, p2, pts: pts1 + pts2 };
+
+          const order = rankedFinal || [...drivers24].map((d, i) => ({ idx: i, isMine: !!d.isMine, score: d.score + (Math.random() * 14 - 7) })).sort((a, b) => b.score - a.score);
+          let p1 = 1, p2 = 2, gpPts = 0;
+          order.forEach((c, pos) => {
+            const rank = pos + 1;
+            const pts = ptsTable[rank] || 0;
+            driverPts.set(c.idx, (driverPts.get(c.idx) || 0) + pts);
+            if (c.idx === 22) { p1 = rank; gpPts += pts; }
+            if (c.idx === 23) { p2 = rank; gpPts += pts; }
+          });
+          myTeamTotal += gpPts;
+          state.results[idx] = { p1, p2, pts: gpPts };
           render();
           resolve();
         }
 
-        document.getElementById("skipRaceBtn").onclick = () => finishGp(idx);
+        document.getElementById("skipRaceBtn").onclick = () => finishGp(null);
         raceRaf = requestAnimationFrame(frame);
       });
 
@@ -748,23 +1125,31 @@
         for (let i = 0; i < 3; i++) {
           state.results[i] = { running: true };
           render();
-          await playGp30s(i);
+          await playGp(i);
         }
+
         state.mode = "done";
         const myTeamCode = state.picks.livery.team;
         const teamTable = TEAMS_2026.map(t => t.code === myTeamCode
-          ? { name: t.name, code: t.code, pts: total, isMe: true }
-          : { name: t.name, code: t.code, pts: Math.max(6, Math.round((t.base - 66) * 2.1 + Math.random() * 20)), isMe: false }
+          ? { name: t.name, code: t.code, pts: myTeamTotal, isMe: true }
+          : { name: t.name, code: t.code, pts: Math.max(6, Math.round((t.base - 66) * 2.2 + Math.random() * 24)), isMe: false }
         ).sort((a, b) => b.pts - a.pts);
+
+        const driverStandings = drivers24.map((d, idx) => ({
+          name: d.name,
+          pts: driverPts.get(idx) || 0,
+          isMe: !!d.isMine
+        })).sort((a, b) => b.pts - a.pts);
 
         const rank = teamTable.findIndex(t => t.isMe) + 1;
         const reward = rank === 1 ? 150 : rank <= 3 ? 50 : 25;
         state.credits += reward;
-        document.getElementById("creditsPill").textContent = `${state.credits} CR`;
-        document.getElementById("standingsTitle").textContent = `Classement — Ton écurie ${rank}e (${total} pts)`;
+        renderAllShops();
+
+        document.getElementById("standingsTitle").textContent = `Classement — Ton écurie ${rank}e (${myTeamTotal} pts)`;
         document.getElementById("rewardLine").textContent = `💰 +${reward} CR gagnés`;
         document.getElementById("teamStandings").innerHTML = teamTable.map(t => `<li class="${t.isMe ? "me" : ""}">${t.code} — ${t.pts} pts</li>`).join("");
-        document.getElementById("driverStandings").innerHTML = `<li>${state.picks.driver1.name} — ${d1Pts}</li><li>${state.picks.driver2.name} — ${d2Pts}</li>`;
+        document.getElementById("driverStandings").innerHTML = driverStandings.map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
         document.getElementById("standingsPanel").className = "standings-panel show";
         document.getElementById("ratingBtn").textContent = `Note : ${effAvg}/100`;
         render();
@@ -775,16 +1160,6 @@
       forcePitBoost = Math.min(3, forcePitBoost + 1);
       document.getElementById("raceTicker").textContent = "⚡ Undercut demandé sur Driver 1 !";
     });
-
-    function renderArt(kind, item) {
-      if (kind === "person") {
-        return `<svg viewBox="0 0 90 76" width="100%" height="100%"><rect width="90" height="76" fill="#f1f5f9"/><circle cx="45" cy="24" r="13" fill="#e8be9e"/><path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/></svg>`;
-      }
-      if (kind === "car") {
-        return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#f8fafc"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/></svg>`;
-      }
-      return `<svg viewBox="0 0 150 64" width="100%" height="100%"><rect x="6" y="8" width="138" height="48" rx="8" fill="#0f172a"/><text x="75" y="39" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${item.team}</text></svg>`;
-    }
 
     function renderSlot(slot) {
       const item = state.picks[slot.key];
@@ -804,7 +1179,7 @@
       document.getElementById("circuitsRow").innerHTML = state.circuits.map((c, i) => {
         const r = state.results[i];
         const info = r?.running ? "Live..." : r ? `P${r.p1}/P${r.p2} (+${r.pts})` : "—";
-        return `<div class="circuit-box ${r && !r.running ? "done" : ""}"><div class="circuit-name">${c.name}</div><svg viewBox="0 0 62 30" width="62" height="30"><path d="${c.path}" fill="none" stroke="#0f172a" stroke-width="2.6"/></svg><div class="circuit-pts">${info}</div></div>`;
+        return `<div class="circuit-box ${c.isClassic ? "classic" : ""} ${r && !r.running ? "done" : ""}"><div class="circuit-name">${c.name}</div><svg viewBox="0 0 62 30" width="62" height="30"><path d="${c.path}" fill="none" stroke="#0f172a" stroke-width="2.6"/></svg><div class="circuit-pts">${info}</div></div>`;
       }).join("");
 
       document.getElementById("rowTop").innerHTML = TOP_SLOTS.map(renderSlot).join("");
@@ -812,27 +1187,35 @@
       document.querySelectorAll(".card").forEach(el => { el.onclick = () => onCardClick(el.dataset.key); });
     }
 
-    // Boutiques simplifiées
-    const bindDrawer = (openId, closeId, backdropId, listId, items, kind) => {
-      const bd = document.getElementById(backdropId);
-      document.getElementById(openId).addEventListener("click", () => {
-        document.getElementById(listId).innerHTML = items.map(it => {
-          const id = it.id;
-          const owned = state.owned.has(id);
-          return `<div class="shop-card"><div class="shop-avatar">${renderArt(kind, it)}</div><div><div class="shop-name">${it.name}</div><div class="shop-meta">${it.score} OVR</div></div><button class="shop-btn ${owned ? "equipped" : "buy"}" data-id="${id}">${owned ? "OK" : it.price + " CR"}</button></div>`;
-        }).join("");
-        bd.classList.add("open");
+    const iconsBackdrop = document.getElementById("iconsBackdrop");
+    const heritageBackdrop = document.getElementById("heritageBackdrop");
+    const reservesBackdrop = document.getElementById("reservesBackdrop");
+
+    document.getElementById("openIconsBtn").addEventListener("click", () => { renderIconsShop(); iconsBackdrop.classList.add("open"); });
+    document.getElementById("closeIconsBtn").addEventListener("click", () => iconsBackdrop.classList.remove("open"));
+    iconsBackdrop.addEventListener("click", e => { if (e.target === iconsBackdrop) iconsBackdrop.classList.remove("open"); });
+
+    document.getElementById("openHeritageBtn").addEventListener("click", () => { renderHeritageShop(); heritageBackdrop.classList.add("open"); });
+    document.getElementById("closeHeritageBtn").addEventListener("click", () => heritageBackdrop.classList.remove("open"));
+    heritageBackdrop.addEventListener("click", e => { if (e.target === heritageBackdrop) heritageBackdrop.classList.remove("open"); });
+
+    document.getElementById("openReservesBtn").addEventListener("click", () => { renderReservesShop(); reservesBackdrop.classList.add("open"); });
+    document.getElementById("closeReservesBtn").addEventListener("click", () => reservesBackdrop.classList.remove("open"));
+    reservesBackdrop.addEventListener("click", e => { if (e.target === reservesBackdrop) reservesBackdrop.classList.remove("open"); });
+
+    document.querySelectorAll("#heritageFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#heritageFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.heritageFilter = btn.dataset.filter;
+        renderHeritageShop();
       });
-      document.getElementById(closeId).addEventListener("click", () => bd.classList.remove("open"));
-      bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("open"); });
-    };
-    bindDrawer("openIconsBtn", "closeIconsBtn", "iconsBackdrop", "iconsList", ICON_SHOP, "person");
-    bindDrawer("openHeritageBtn", "closeHeritageBtn", "heritageBackdrop", "heritageList", HERITAGE_SHOP, "car");
-    bindDrawer("openReservesBtn", "closeReservesBtn", "reservesBackdrop", "reservesList", RESERVE_SHOP, "person");
+    });
 
     document.getElementById("stopBtn").addEventListener("click", onStop);
     document.getElementById("rerollCircuitsBtn").addEventListener("click", rollCircuits);
     document.getElementById("resetBtn").addEventListener("click", startGame);
+    renderAllShops();
     startGame();
   </script>
 </body>
