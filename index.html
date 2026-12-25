@@ -465,9 +465,8 @@
         <button class="close-btn" id="closeShopBtn" type="button">✕</button>
       </div>
       <div class="drawer-note">
-        Gagne des <strong>CR</strong> en remportant des titres :
-        <strong>+150 CR</strong> Constructeurs (1er), <strong>+100 CR</strong> Pilotes (1er), <strong>+30 CR</strong> Top 3.
-        Une icône équipée ajoute un petit bonus de performance (+2 note).
+        Gagne des <strong>CR</strong> : <strong>+150 CR</strong> Constructeurs (1er), <strong>+100 CR</strong> Pilotes (1er),
+        <strong>+50 CR</strong> Top 3 Écurie, <strong>+15 CR</strong> par victoire. Icône équipée : <strong>+2 note</strong>.
       </div>
       <div id="shopList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </aside>
@@ -514,33 +513,34 @@
       { code: "CAD", name: "Cadillac F1", base: 80, color: "#0f172a", accent: "#e2e8f0" }
     ];
 
+    const ALL_DRIVERS = [
+      { name: "Max Verstappen", team: "RBR", num: "1", score: 99, color: "#1e41ff", accent: "#f5c542" },
+      { name: "Charles Leclerc", team: "FER", num: "16", score: 95, color: "#e10600", accent: "#fff" },
+      { name: "Lewis Hamilton", team: "FER", num: "44", score: 96, color: "#e10600", accent: "#f5c542" },
+      { name: "Lando Norris", team: "MCL", num: "4", score: 95, color: "#ff8700", accent: "#111" },
+      { name: "Oscar Piastri", team: "MCL", num: "81", score: 94, color: "#ff8700", accent: "#111" },
+      { name: "George Russell", team: "MER", num: "63", score: 93, color: "#00d2be", accent: "#111" },
+      { name: "Kimi Antonelli", team: "MER", num: "12", score: 89, color: "#00d2be", accent: "#111" },
+      { name: "Fernando Alonso", team: "AST", num: "14", score: 91, color: "#006f62", accent: "#cedc00" },
+      { name: "Lance Stroll", team: "AST", num: "18", score: 80, color: "#006f62", accent: "#cedc00" },
+      { name: "Carlos Sainz", team: "WIL", num: "55", score: 91, color: "#005aff", accent: "#fff" },
+      { name: "Alex Albon", team: "WIL", num: "23", score: 86, color: "#005aff", accent: "#38bdf8" },
+      { name: "Pierre Gasly", team: "ALP", num: "10", score: 85, color: "#0090ff", accent: "#ff5ca8" },
+      { name: "Jack Doohan", team: "ALP", num: "7", score: 79, color: "#0284c7", accent: "#f472b6" },
+      { name: "Esteban Ocon", team: "HAA", num: "31", score: 84, color: "#e2e8f0", accent: "#e10600" },
+      { name: "Oliver Bearman", team: "HAA", num: "87", score: 82, color: "#cbd5e1", accent: "#111" },
+      { name: "Liam Lawson", team: "VCB", num: "30", score: 83, color: "#2563eb", accent: "#fff" },
+      { name: "Isack Hadjar", team: "VCB", num: "6", score: 81, color: "#1d4ed8", accent: "#fff" },
+      { name: "Nico Hülkenberg", team: "AUD", num: "27", score: 84, color: "#dc2626", accent: "#111" },
+      { name: "Gabriel Bortoleto", team: "AUD", num: "5", score: 80, color: "#ef4444", accent: "#111" },
+      { name: "Checo Pérez", team: "CAD", num: "11", score: 82, color: "#334155", accent: "#e2e8f0" },
+      { name: "Valtteri Bottas", team: "CAD", num: "77", score: 81, color: "#475569", accent: "#38bdf8" },
+      { name: "Antonio Giovinazzi", team: "RES", num: "99", score: 78, color: "#b91c1c", accent: "#fff" }
+    ];
+
     const POOL = {
-      driver1: [
-        { name: "Max Verstappen", team: "RBR", num: "1", score: 99, color: "#1e41ff", accent: "#f5c542" },
-        { name: "Charles Leclerc", team: "FER", num: "16", score: 95, color: "#e10600", accent: "#fff" },
-        { name: "Lando Norris", team: "MCL", num: "4", score: 95, color: "#ff8700", accent: "#111" },
-        { name: "George Russell", team: "MER", num: "63", score: 93, color: "#00d2be", accent: "#111" },
-        { name: "Fernando Alonso", team: "AST", num: "14", score: 91, color: "#006f62", accent: "#cedc00" },
-        { name: "Pierre Gasly", team: "ALP", num: "10", score: 85, color: "#0090ff", accent: "#ff5ca8" },
-        { name: "Esteban Ocon", team: "HAA", num: "31", score: 84, color: "#e2e8f0", accent: "#e10600" },
-        { name: "Liam Lawson", team: "VCB", num: "30", score: 83, color: "#2563eb", accent: "#fff" },
-        { name: "Nico Hülkenberg", team: "AUD", num: "27", score: 84, color: "#dc2626", accent: "#111" },
-        { name: "Alex Albon", team: "WIL", num: "23", score: 86, color: "#005aff", accent: "#38bdf8" },
-        { name: "Antonio Giovinazzi", team: "RES", num: "99", score: 78, color: "#b91c1c", accent: "#fff" }
-      ],
-      driver2: [
-        { name: "Lewis Hamilton", team: "FER", num: "44", score: 96, color: "#e10600", accent: "#f5c542" },
-        { name: "Oscar Piastri", team: "MCL", num: "81", score: 94, color: "#ff8700", accent: "#111" },
-        { name: "Kimi Antonelli", team: "MER", num: "12", score: 89, color: "#00d2be", accent: "#111" },
-        { name: "Carlos Sainz", team: "WIL", num: "55", score: 91, color: "#005aff", accent: "#fff" },
-        { name: "Lance Stroll", team: "AST", num: "18", score: 80, color: "#006f62", accent: "#cedc00" },
-        { name: "Oliver Bearman", team: "HAA", num: "87", score: 82, color: "#cbd5e1", accent: "#111" },
-        { name: "Isack Hadjar", team: "VCB", num: "6", score: 81, color: "#1d4ed8", accent: "#fff" },
-        { name: "Jack Doohan", team: "ALP", num: "7", score: 79, color: "#0284c7", accent: "#f472b6" },
-        { name: "Gabriel Bortoleto", team: "AUD", num: "5", score: 80, color: "#ef4444", accent: "#111" },
-        { name: "Checo Pérez", team: "CAD", num: "11", score: 82, color: "#334155", accent: "#e2e8f0" },
-        { name: "Valtteri Bottas", team: "CAD", num: "77", score: 81, color: "#475569", accent: "#38bdf8" }
-      ],
+      driver1: ALL_DRIVERS,
+      driver2: ALL_DRIVERS,
       principal: [
         { name: "Andrea Stella", team: "MCL", score: 96, color: "#ff8700", accent: "#111" },
         { name: "Frédéric Vasseur", team: "FER", score: 95, color: "#e10600", accent: "#f5c542" },
@@ -730,6 +730,10 @@
         ALL_SLOTS.forEach(s => {
           if (!state.locked[s.key]) state.picks[s.key] = pickRandom(POOL[s.key]);
         });
+        if (!state.locked.driver1 && !state.locked.driver2 && state.picks.driver1?.name === state.picks.driver2?.name) {
+          const others = ALL_DRIVERS.filter(d => d.name !== state.picks.driver1.name);
+          state.picks.driver2 = pickRandom(others);
+        }
         render();
       }, 105);
       render();
@@ -740,6 +744,9 @@
         state.locked[s.key] = false;
         state.picks[s.key] = pickRandom(POOL[s.key]);
       });
+      if (state.picks.driver1?.name === state.picks.driver2?.name) {
+        state.picks.driver2 = pickRandom(ALL_DRIVERS.filter(d => d.name !== state.picks.driver1.name));
+      }
       rollCircuits();
       document.getElementById("ratingBtn").textContent = "Note : en cours...";
       startSpin();
@@ -767,23 +774,25 @@
     function buildStandings(effAvg, myTotal, myD1Pts, myD2Pts) {
       const myTeamCode = state.picks.livery.team;
       const teamTable = TEAMS_2026.map(t => {
-        const jitter = Math.floor(Math.random() * 34) - 17;
+        const jitter = Math.floor(Math.random() * 28) - 14;
         const pts = t.code === myTeamCode
           ? myTotal
-          : Math.max(12, Math.round((t.base - 74) * 4.4 + jitter));
+          : Math.max(8, Math.round((t.base - 78) * 3.1 + jitter));
         return { name: t.name, code: t.code, pts, isMe: t.code === myTeamCode };
       }).sort((a, b) => b.pts - a.pts);
 
+      const myNames = new Set([state.picks.driver1.name, state.picks.driver2.name]);
       const rivalDrivers = [
-        { name: "M. Verstappen", pts: 78 + Math.floor(Math.random() * 36) },
-        { name: "L. Norris", pts: 74 + Math.floor(Math.random() * 36) },
-        { name: "C. Leclerc", pts: 70 + Math.floor(Math.random() * 36) },
-        { name: "L. Hamilton", pts: 66 + Math.floor(Math.random() * 36) },
-        { name: "O. Piastri", pts: 64 + Math.floor(Math.random() * 34) },
-        { name: "G. Russell", pts: 60 + Math.floor(Math.random() * 32) },
-        { name: "C. Sainz", pts: 48 + Math.floor(Math.random() * 28) },
-        { name: "F. Alonso", pts: 44 + Math.floor(Math.random() * 28) }
-      ];
+        { name: "M. Verstappen", pts: 58 + Math.floor(Math.random() * 34) },
+        { name: "L. Norris", pts: 54 + Math.floor(Math.random() * 34) },
+        { name: "C. Leclerc", pts: 52 + Math.floor(Math.random() * 32) },
+        { name: "L. Hamilton", pts: 50 + Math.floor(Math.random() * 32) },
+        { name: "O. Piastri", pts: 48 + Math.floor(Math.random() * 30) },
+        { name: "G. Russell", pts: 44 + Math.floor(Math.random() * 30) },
+        { name: "C. Sainz", pts: 36 + Math.floor(Math.random() * 26) },
+        { name: "F. Alonso", pts: 34 + Math.floor(Math.random() * 26) }
+      ].filter(d => !myNames.has(d.name));
+
       const driverTable = [
         ...rivalDrivers,
         { name: state.picks.driver1.name, pts: myD1Pts, isMe: true },
@@ -795,12 +804,14 @@
         driverTable.findIndex(d => d.name === state.picks.driver1.name && d.isMe) + 1 || 99,
         driverTable.findIndex(d => d.name === state.picks.driver2.name && d.isMe) + 1 || 99
       );
+      const winsCount = state.results.filter(r => r && (r.p1 === 1 || r.p2 === 1)).length;
 
       let reward = 0;
       const parts = [];
       if (myTeamRank === 1) { reward += 150; parts.push("Titre Constructeurs +150 CR"); }
+      else if (myTeamRank <= 3) { reward += 50; parts.push("Top 3 Écurie +50 CR"); }
       if (myBestDriverRank === 1) { reward += 100; parts.push("Titre Pilotes +100 CR"); }
-      if (reward === 0 && myTeamRank <= 3) { reward += 30; parts.push("Top 3 Écurie +30 CR"); }
+      if (winsCount > 0) { reward += winsCount * 15; parts.push(`${winsCount} victoire(s) +${winsCount * 15} CR`); }
 
       state.credits += reward;
       persistSave();
@@ -814,7 +825,7 @@
 
       document.getElementById("rewardLine").textContent = reward > 0
         ? `💰 Récompense : ${parts.join(" · ")}`
-        : "Aucun titre cette saison — réessaie pour gagner des CR !";
+        : "Aucun titre ni victoire — réessaie pour gagner des CR !";
 
       document.getElementById("teamStandings").innerHTML = teamTable
         .map(t => `<li class="${t.isMe ? "me" : ""}">${t.code} — ${t.pts} pts</li>`)
@@ -843,9 +854,8 @@
       [0, 1, 2].forEach((i) => {
         setTimeout(() => { state.results[i] = { running: true }; render(); }, i * 850);
         setTimeout(() => {
-          // Courbe continue liée à effAvg : évite le blocage P9/P10 tout en gardant des surprises
-          const expected = Math.max(1.5, 17.5 - (effAvg - 74) * 0.65);
-          const bell = (Math.random() + Math.random() - 1) * 5.2;
+          const expected = Math.max(1.2, 13.5 - (effAvg - 78) * 0.65);
+          const bell = (Math.random() + Math.random() - 1) * 5.0;
           const p1 = Math.max(1, Math.min(20, Math.round(expected + bell)));
 
           const d2Delta = (state.picks.driver2.score - state.picks.driver1.score) * -0.12;
