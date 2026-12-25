@@ -57,6 +57,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .badge-live {
       background: var(--red);
@@ -466,6 +467,7 @@
       <div class="drawer-note">
         Gagne des <strong>CR</strong> en remportant des titres :
         <strong>+150 CR</strong> Constructeurs (1er), <strong>+100 CR</strong> Pilotes (1er), <strong>+30 CR</strong> Top 3.
+        Une icône équipée ajoute un petit bonus de performance (+2 note).
       </div>
       <div id="shopList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </aside>
@@ -762,23 +764,25 @@
       }
     }
 
-    function buildStandings(avg, myTotal, myD1Pts, myD2Pts) {
+    function buildStandings(effAvg, myTotal, myD1Pts, myD2Pts) {
       const myTeamCode = state.picks.livery.team;
       const teamTable = TEAMS_2026.map(t => {
-        const jitter = Math.floor(Math.random() * 26) - 10;
-        const pts = t.code === myTeamCode ? myTotal : Math.max(8, Math.round((t.base - 75) * 4.2 + jitter));
+        const jitter = Math.floor(Math.random() * 34) - 17;
+        const pts = t.code === myTeamCode
+          ? myTotal
+          : Math.max(12, Math.round((t.base - 74) * 4.4 + jitter));
         return { name: t.name, code: t.code, pts, isMe: t.code === myTeamCode };
       }).sort((a, b) => b.pts - a.pts);
 
       const rivalDrivers = [
-        { name: "M. Verstappen", pts: 94 + Math.floor(Math.random() * 28) },
-        { name: "L. Norris", pts: 90 + Math.floor(Math.random() * 28) },
-        { name: "C. Leclerc", pts: 86 + Math.floor(Math.random() * 28) },
-        { name: "L. Hamilton", pts: 82 + Math.floor(Math.random() * 28) },
-        { name: "O. Piastri", pts: 80 + Math.floor(Math.random() * 26) },
-        { name: "G. Russell", pts: 76 + Math.floor(Math.random() * 24) },
-        { name: "C. Sainz", pts: 60 + Math.floor(Math.random() * 24) },
-        { name: "F. Alonso", pts: 56 + Math.floor(Math.random() * 24) }
+        { name: "M. Verstappen", pts: 78 + Math.floor(Math.random() * 36) },
+        { name: "L. Norris", pts: 74 + Math.floor(Math.random() * 36) },
+        { name: "C. Leclerc", pts: 70 + Math.floor(Math.random() * 36) },
+        { name: "L. Hamilton", pts: 66 + Math.floor(Math.random() * 36) },
+        { name: "O. Piastri", pts: 64 + Math.floor(Math.random() * 34) },
+        { name: "G. Russell", pts: 60 + Math.floor(Math.random() * 32) },
+        { name: "C. Sainz", pts: 48 + Math.floor(Math.random() * 28) },
+        { name: "F. Alonso", pts: 44 + Math.floor(Math.random() * 28) }
       ];
       const driverTable = [
         ...rivalDrivers,
@@ -796,7 +800,7 @@
       const parts = [];
       if (myTeamRank === 1) { reward += 150; parts.push("Titre Constructeurs +150 CR"); }
       if (myBestDriverRank === 1) { reward += 100; parts.push("Titre Pilotes +100 CR"); }
-      if (reward === 0 && myTeamRank <= 3) { reward += 30; parts.push(`Top 3 Écurie +30 CR`); }
+      if (reward === 0 && myTeamRank <= 3) { reward += 30; parts.push("Top 3 Écurie +30 CR"); }
 
       state.credits += reward;
       persistSave();
@@ -821,13 +825,16 @@
         .join("");
 
       document.getElementById("standingsPanel").className = "standings-panel show";
-      document.getElementById("ratingBtn").textContent = `Note : ${avg}/100`;
+      document.getElementById("ratingBtn").textContent = `Note : ${effAvg}/100`;
     }
 
     function runSeason() {
       state.mode = "racing";
       render();
-      const avg = Math.round(ALL_SLOTS.reduce((acc, s) => acc + state.picks[s.key].score, 0) / ALL_SLOTS.length);
+      const rawAvg = Math.round(ALL_SLOTS.reduce((acc, s) => acc + state.picks[s.key].score, 0) / ALL_SLOTS.length);
+      const iconBonus = state.equipped ? 2 : 0;
+      const effAvg = Math.min(100, rawAvg + iconBonus);
+
       const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
       let total = 0;
       let d1Pts = 0;
@@ -836,10 +843,15 @@
       [0, 1, 2].forEach((i) => {
         setTimeout(() => { state.results[i] = { running: true }; render(); }, i * 850);
         setTimeout(() => {
-          const base = avg >= 93 ? 1 : avg >= 87 ? 4 : 7;
-          const p1 = Math.max(1, Math.min(10, base + Math.floor(Math.random() * 5) - 2));
-          let p2 = Math.max(1, Math.min(12, p1 + Math.floor(Math.random() * 4)));
-          if (p2 === p1) p2 = Math.min(12, p1 + 1);
+          // Courbe continue liée à effAvg : évite le blocage P9/P10 tout en gardant des surprises
+          const expected = Math.max(1.5, 17.5 - (effAvg - 74) * 0.65);
+          const bell = (Math.random() + Math.random() - 1) * 5.2;
+          const p1 = Math.max(1, Math.min(20, Math.round(expected + bell)));
+
+          const d2Delta = (state.picks.driver2.score - state.picks.driver1.score) * -0.12;
+          let p2 = Math.max(1, Math.min(22, Math.round(p1 + d2Delta + (Math.random() * 7 - 1.5))));
+          if (p2 === p1) p2 = Math.min(22, p1 + 1);
+
           const pts1 = ptsTable[p1] || 0;
           const pts2 = ptsTable[p2] || 0;
           d1Pts += pts1;
@@ -850,7 +862,7 @@
 
           if (i === 2) {
             state.mode = "done";
-            buildStandings(avg, total, d1Pts, d2Pts);
+            buildStandings(effAvg, total, d1Pts, d2Pts);
             render();
           }
         }, i * 850 + 550);
