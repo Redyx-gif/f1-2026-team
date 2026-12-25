@@ -290,7 +290,6 @@
       border-radius: 8px; padding: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
     }
 
-    /* Modale Live Tracker F1 30s */
     .race-modal {
       display: none;
       position: fixed;
@@ -318,12 +317,21 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 900;
       background: linear-gradient(90deg, var(--red), #111827);
       padding: 7px 10px;
       border-radius: 10px;
     }
+    .phase-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      background: #2563eb;
+      color: #fff;
+    }
+    .phase-pill.race { background: #16a34a; color: #fff; }
     .race-timer {
       background: #0f172a;
       color: var(--gold);
@@ -483,29 +491,30 @@
     </div>
   </div>
 
-  <!-- Modale Live Tracker F1 30s -->
+  <!-- Modale Live Tracker F1 : Mini-qualif 10s + Course -->
   <div class="race-modal" id="raceModal" aria-hidden="true">
     <div class="race-box">
       <div class="race-head">
         <span id="raceTitle">LIVE · GP 2026</span>
-        <span class="race-timer" id="raceTimer">30.0s</span>
+        <span class="phase-pill" id="phasePill">QUALIF</span>
+        <span class="race-timer" id="raceTimer">10.0s</span>
       </div>
       <div class="tracker-layout">
         <div class="pos-board">
-          <div class="pos-board-title">POSITION</div>
+          <div class="pos-board-title" id="posBoardTitle">QUALIF LIVE</div>
           <div id="posBoardList"></div>
         </div>
         <canvas id="raceCanvas" width="318" height="290"></canvas>
       </div>
-      <div class="race-ticker" id="raceTicker">Départ lancé — 24 monoplaces en piste</div>
+      <div class="race-ticker" id="raceTicker">Mini-qualification en cours...</div>
       <div class="race-actions">
         <button class="btn-pit" id="pitOrderBtn" type="button">🛠️ Ordre Stand (D1)</button>
-        <button class="btn-skip" id="skipRaceBtn" type="button">⏭️ Passer l'anim</button>
+        <button class="btn-skip" id="skipRaceBtn" type="button">⏭️ Passer</button>
       </div>
     </div>
   </div>
 
-  <!-- Tiroir 1 : Icônes -->
+  <!-- Tiroirs boutiques -->
   <div class="drawer-backdrop" id="iconsBackdrop">
     <aside class="drawer icons-drawer">
       <div class="drawer-head"><h2>Boutique d’icônes</h2><button class="close-btn" id="closeIconsBtn" type="button">✕</button></div>
@@ -520,7 +529,6 @@
     </aside>
   </div>
 
-  <!-- Tiroir 2 : Héritage -->
   <div class="drawer-backdrop" id="heritageBackdrop">
     <aside class="drawer heritage-drawer">
       <div class="drawer-head"><h2>Garage & Héritage</h2><button class="close-btn" id="closeHeritageBtn" type="button">✕</button></div>
@@ -536,7 +544,6 @@
     </aside>
   </div>
 
-  <!-- Tiroir 3 : Réserves -->
   <div class="drawer-backdrop" id="reservesBackdrop">
     <aside class="drawer reserves-drawer">
       <div class="drawer-head"><h2>Pilotes de Réserve</h2><button class="close-btn" id="closeReservesBtn" type="button">✕</button></div>
@@ -610,8 +617,8 @@
       { id: "eng_rs27", cat: "engine", slot: "engine", name: "Renault RS27 V8", code: "RS27", score: 97, price: 165, color: "#eab308", accent: "#111827" },
       { id: "eng_dfv", cat: "engine", slot: "engine", name: "Cosworth DFV V8", code: "DFV", score: 95, price: 140, color: "#2563eb", accent: "#f8fafc" },
       { id: "eng_ra168", cat: "engine", slot: "engine", name: "Honda RA168E Turbo", code: "RA16", score: 99, price: 195, color: "#f8fafc", accent: "#dc2626" },
-      { id: "todt", cat: "staff", slot: "principal", name: "Jean Todt (Ferrari 2004)", code: "TOD", score: 99, price: 195, color: "#dc2626", accent: "#facc15" },
-      { id: "brawn", cat: "staff", slot: "principal", name: "Ross Brawn (Brawn 2009)", code: "BRW", score: 97, price: 170, color: "#a3e635", accent: "#111827" },
+      { id: "todt", cat: "staff", slot: "principal", name: "Jean Todt", code: "TOD", score: 99, price: 195, color: "#dc2626", accent: "#facc15", hair: "#475569", skin: "#e8be9e", glasses: true },
+      { id: "brawn", cat: "staff", slot: "principal", name: "Ross Brawn", code: "BRW", score: 97, price: 170, color: "#a3e635", accent: "#111827", hair: "#94a3b8", skin: "#f0c8a8", glasses: true },
       { id: "pit_fer04", cat: "staff", slot: "pitstops", name: "Pit Crew Ferrari 2004", code: "P04", score: 98, price: 175, color: "#e10600", accent: "#f8fafc" },
       { id: "pit_rbr", cat: "staff", slot: "pitstops", name: "Pit Crew Red Bull (1.8s)", code: "RBR", score: 99, price: 185, color: "#1e41ff", accent: "#f5c542" },
       { id: "relic_n1", cat: "staff", slot: "relic", name: "Plaque N°1 Historique", code: "N°1", score: 96, price: 120, color: "#f59e0b", accent: "#fef08a" },
@@ -635,46 +642,71 @@
       { code: "CAD", name: "Cadillac F1", base: 68, color: "#0f172a", accent: "#e2e8f0" }
     ];
 
-    // 22 pilotes de la grille (11 écuries x 2)
+    // Vrais motoristes uniquement (pas d'écuries clientes)
+    const ENGINE_MANUFACTURERS = [
+      { name: "Mercedes AMG", team: "MER", score: 94, color: "#00d2be", accent: "#111" },
+      { name: "Ferrari", team: "FER", score: 92, color: "#e10600", accent: "#f5c542" },
+      { name: "Honda", team: "HON", score: 90, color: "#f8fafc", accent: "#e10600" },
+      { name: "Red Bull Ford", team: "RBF", score: 89, color: "#1e41ff", accent: "#f5c542" },
+      { name: "Audi 2026", team: "AUD", score: 77, color: "#dc2626", accent: "#111" },
+      { name: "Alpine", team: "ALP", score: 70, color: "#0284c7", accent: "#f472b6" },
+      { name: "Cadillac", team: "CAD", score: 64, color: "#334155", accent: "#e2e8f0" }
+    ];
+
+    // Team Principals avec vrais noms + attributs de modèle SVG (cheveux, peau, barbe, lunettes)
+    const PRINCIPALS_2026 = [
+      { name: "Andrea Stella", team: "MCL", score: 94, color: "#ff8700", accent: "#111", hair: "#1f2937", skin: "#e5b899", beard: true },
+      { name: "Frédéric Vasseur", team: "FER", score: 93, color: "#e10600", accent: "#f5c542", hair: "#64748b", skin: "#f1c7ad", beard: false },
+      { name: "Toto Wolff", team: "MER", score: 93, color: "#00d2be", accent: "#111", hair: "#334155", skin: "#e8be9e", beard: false },
+      { name: "Adrian Newey", team: "AST", score: 95, color: "#006f62", accent: "#cedc00", hair: "#6b7280", skin: "#f2cbb0", glasses: true },
+      { name: "Laurent Mekies", team: "RBR", score: 88, color: "#1e41ff", accent: "#e10600", hair: "#3f2e21", skin: "#e8be9e", beard: true },
+      { name: "Ayao Komatsu", team: "HAA", score: 70, color: "#334155", accent: "#e10600", hair: "#111827", skin: "#d9a782", beard: false },
+      { name: "Alan Permane", team: "VCB", score: 72, color: "#2563eb", accent: "#fff", hair: "#9ca3af", skin: "#ecc3a5", beard: false },
+      { name: "Flavio Briatore", team: "ALP", score: 74, color: "#0284c7", accent: "#f472b6", hair: "#111827", skin: "#d79f78", beard: false, bald: true },
+      { name: "James Vowles", team: "WIL", score: 84, color: "#005aff", accent: "#fff", hair: "#4b5563", skin: "#e9c0a2", beard: true },
+      { name: "Jonathan Wheatley", team: "AUD", score: 79, color: "#dc2626", accent: "#111", hair: "#52525b", skin: "#efc7aa", beard: false },
+      { name: "Graeme Lowdon", team: "CAD", score: 66, color: "#475569", accent: "#e2e8f0", hair: "#6b7280", skin: "#e7be9f", beard: true }
+    ];
+
     const GRID_22_DRIVERS = [
-      { name: "Max Verstappen", tag: "VER", team: "RBR", num: "3", score: 95, color: "#1e41ff", accent: "#f5c542" },
-      { name: "Isack Hadjar", tag: "HAD", team: "RBR", num: "6", score: 86, color: "#1e41ff", accent: "#f5c542" },
-      { name: "Charles Leclerc", tag: "LEC", team: "FER", num: "16", score: 93, color: "#e10600", accent: "#fff" },
-      { name: "Lewis Hamilton", tag: "HAM", team: "FER", num: "44", score: 94, color: "#e10600", accent: "#f5c542" },
-      { name: "Lando Norris", tag: "NOR", team: "MCL", num: "1", score: 94, color: "#ff8700", accent: "#111" },
-      { name: "Oscar Piastri", tag: "PIA", team: "MCL", num: "81", score: 92, color: "#ff8700", accent: "#111" },
-      { name: "George Russell", tag: "RUS", team: "MER", num: "63", score: 92, color: "#00d2be", accent: "#111" },
-      { name: "Kimi Antonelli", tag: "ANT", team: "MER", num: "12", score: 95, color: "#00d2be", accent: "#111" },
-      { name: "Fernando Alonso", tag: "ALO", team: "AST", num: "14", score: 89, color: "#006f62", accent: "#cedc00" },
-      { name: "Lance Stroll", tag: "STR", team: "AST", num: "18", score: 70, color: "#006f62", accent: "#cedc00" },
-      { name: "Carlos Sainz", tag: "SAI", team: "WIL", num: "55", score: 88, color: "#005aff", accent: "#fff" },
-      { name: "Alex Albon", tag: "ALB", team: "WIL", num: "23", score: 83, color: "#005aff", accent: "#38bdf8" },
-      { name: "Liam Lawson", tag: "LAW", team: "VCB", num: "30", score: 76, color: "#2563eb", accent: "#fff" },
-      { name: "Arvid Lindblad", tag: "LIN", team: "VCB", num: "41", score: 72, color: "#1d4ed8", accent: "#fff" },
-      { name: "Nico Hülkenberg", tag: "HUL", team: "AUD", num: "27", score: 78, color: "#dc2626", accent: "#111" },
-      { name: "Gabriel Bortoleto", tag: "BOR", team: "AUD", num: "5", score: 73, color: "#ef4444", accent: "#111" },
-      { name: "Pierre Gasly", tag: "GAS", team: "ALP", num: "10", score: 77, color: "#0090ff", accent: "#ff5ca8" },
-      { name: "Franco Colapinto", tag: "COL", team: "ALP", num: "43", score: 71, color: "#0284c7", accent: "#f472b6" },
-      { name: "Esteban Ocon", tag: "OCO", team: "HAA", num: "31", score: 75, color: "#e2e8f0", accent: "#e10600" },
-      { name: "Oliver Bearman", tag: "BEA", team: "HAA", num: "87", score: 74, color: "#cbd5e1", accent: "#111" },
-      { name: "Sergio Pérez", tag: "PER", team: "CAD", num: "11", score: 74, color: "#334155", accent: "#e2e8f0" },
-      { name: "Valtteri Bottas", tag: "BOT", team: "CAD", num: "77", score: 73, color: "#475569", accent: "#38bdf8" }
+      { name: "Max Verstappen", tag: "VER", team: "RBR", num: "3", score: 95, color: "#1e41ff", accent: "#f5c542", hair: "#b45309", skin: "#f0c8a8" },
+      { name: "Isack Hadjar", tag: "HAD", team: "RBR", num: "6", score: 86, color: "#1e41ff", accent: "#f5c542", hair: "#111827", skin: "#8d5524" },
+      { name: "Charles Leclerc", tag: "LEC", team: "FER", num: "16", score: 93, color: "#e10600", accent: "#fff", hair: "#292524", skin: "#e8be9e" },
+      { name: "Lewis Hamilton", tag: "HAM", team: "FER", num: "44", score: 94, color: "#e10600", accent: "#f5c542", hair: "#18181b", skin: "#7c4a27" },
+      { name: "Lando Norris", tag: "NOR", team: "MCL", num: "1", score: 94, color: "#ff8700", accent: "#111", hair: "#5c4033", skin: "#f2cbb0" },
+      { name: "Oscar Piastri", tag: "PIA", team: "MCL", num: "81", score: 92, color: "#ff8700", accent: "#111", hair: "#3f2e21", skin: "#ecc3a5" },
+      { name: "George Russell", tag: "RUS", team: "MER", num: "63", score: 92, color: "#00d2be", accent: "#111", hair: "#78553a", skin: "#f2cbb0" },
+      { name: "Kimi Antonelli", tag: "ANT", team: "MER", num: "12", score: 95, color: "#00d2be", accent: "#111", hair: "#1f2937", skin: "#e8be9e" },
+      { name: "Fernando Alonso", tag: "ALO", team: "AST", num: "14", score: 89, color: "#006f62", accent: "#cedc00", hair: "#1c1917", skin: "#d9a782" },
+      { name: "Lance Stroll", tag: "STR", team: "AST", num: "18", score: 70, color: "#006f62", accent: "#cedc00", hair: "#4b382a", skin: "#f0c8a8" },
+      { name: "Carlos Sainz", tag: "SAI", team: "WIL", num: "55", score: 88, color: "#005aff", accent: "#fff", hair: "#27272a", skin: "#e4b494" },
+      { name: "Alex Albon", tag: "ALB", team: "WIL", num: "23", score: 83, color: "#005aff", accent: "#38bdf8", hair: "#18181b", skin: "#c68b59" },
+      { name: "Liam Lawson", tag: "LAW", team: "VCB", num: "30", score: 76, color: "#2563eb", accent: "#fff", hair: "#92400e", skin: "#f1c7ad" },
+      { name: "Arvid Lindblad", tag: "LIN", team: "VCB", num: "41", score: 72, color: "#1d4ed8", accent: "#fff", hair: "#3f2e21", skin: "#e8be9e" },
+      { name: "Nico Hülkenberg", tag: "HUL", team: "AUD", num: "27", score: 78, color: "#dc2626", accent: "#111", hair: "#713f12", skin: "#f2cbb0" },
+      { name: "Gabriel Bortoleto", tag: "BOR", team: "AUD", num: "5", score: 73, color: "#ef4444", accent: "#111", hair: "#1f2937", skin: "#e2b291" },
+      { name: "Pierre Gasly", tag: "GAS", team: "ALP", num: "10", score: 77, color: "#0090ff", accent: "#ff5ca8", hair: "#292524", skin: "#e8be9e" },
+      { name: "Franco Colapinto", tag: "COL", team: "ALP", num: "43", score: 71, color: "#0284c7", accent: "#f472b6", hair: "#3f2e21", skin: "#e4b494" },
+      { name: "Esteban Ocon", tag: "OCO", team: "HAA", num: "31", score: 75, color: "#e2e8f0", accent: "#e10600", hair: "#451a03", skin: "#ecc3a5" },
+      { name: "Oliver Bearman", tag: "BEA", team: "HAA", num: "87", score: 74, color: "#cbd5e1", accent: "#111", hair: "#78350f", skin: "#f2cbb0" },
+      { name: "Sergio Pérez", tag: "PER", team: "CAD", num: "11", score: 74, color: "#334155", accent: "#e2e8f0", hair: "#18181b", skin: "#d29d76" },
+      { name: "Valtteri Bottas", tag: "BOT", team: "CAD", num: "77", score: 73, color: "#475569", accent: "#38bdf8", hair: "#78553a", skin: "#f1c7ad" }
     ];
 
     const RESERVE_POOL_EXTRA = [
-      { name: "Mick Schumacher", tag: "MSC", team: "RES", num: "47", score: 82, color: "#a855f7", accent: "#e10600" },
-      { name: "Daniel Ricciardo", tag: "RIC", team: "RES", num: "3", score: 86, color: "#38bdf8", accent: "#facc15" },
-      { name: "Zhou Guanyu", tag: "ZHO", team: "RES", num: "24", score: 78, color: "#22c55e", accent: "#f8fafc" },
-      { name: "Felipe Drugovich", tag: "DRU", team: "RES", num: "34", score: 77, color: "#14b8a6", accent: "#cedc00" },
-      { name: "Théo Pourchaire", tag: "POU", team: "RES", num: "98", score: 76, color: "#f43f5e", accent: "#111827" },
-      { name: "Jack Doohan", tag: "DOO", team: "RES", num: "7", score: 72, color: "#60a5fa", accent: "#f472b6" }
+      { name: "Mick Schumacher", tag: "MSC", team: "RES", num: "47", score: 82, color: "#a855f7", accent: "#e10600", hair: "#eab308", skin: "#f0c8a8" },
+      { name: "Daniel Ricciardo", tag: "RIC", team: "RES", num: "3", score: 86, color: "#38bdf8", accent: "#facc15", hair: "#3f2e21", skin: "#e8be9e" },
+      { name: "Zhou Guanyu", tag: "ZHO", team: "RES", num: "24", score: 78, color: "#22c55e", accent: "#f8fafc", hair: "#111827", skin: "#ecc3a5" },
+      { name: "Felipe Drugovich", tag: "DRU", team: "RES", num: "34", score: 77, color: "#14b8a6", accent: "#cedc00", hair: "#27272a", skin: "#e2b291" },
+      { name: "Théo Pourchaire", tag: "POU", team: "RES", num: "98", score: 76, color: "#f43f5e", accent: "#111827", hair: "#52525b", skin: "#f0c8a8" },
+      { name: "Jack Doohan", tag: "DOO", team: "RES", num: "7", score: 72, color: "#60a5fa", accent: "#f472b6", hair: "#92400e", skin: "#ecc3a5" }
     ];
 
     const POOL = {
       driver1: GRID_22_DRIVERS,
       driver2: GRID_22_DRIVERS,
-      principal: TEAMS_2026.map(t => ({ name: `${t.code} Principal`, team: t.code, score: t.base, color: t.color, accent: t.accent })),
-      engine: TEAMS_2026.slice(0, 6).map(t => ({ name: `${t.code} PU`, team: t.code, score: t.base, color: t.color, accent: t.accent })),
+      principal: PRINCIPALS_2026,
+      engine: ENGINE_MANUFACTURERS,
       livery: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent })),
       pitstops: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent }))
     };
@@ -682,7 +714,7 @@
     const TOP_SLOTS = [
       { key: "driver1", label: "Driver 1", kind: "person" },
       { key: "driver2", label: "Driver 2", kind: "person" },
-      { key: "principal", label: "Team Principal", kind: "person" },
+      { key: "principal", label: "Team Principal", kind: "principal" },
       { key: "engine", label: "Engine", kind: "logo" }
     ];
     const BOTTOM_SLOTS = [
@@ -705,11 +737,9 @@
       heritageEquipped: {},
       heritageFilter: "all",
       reserveOwned: new Set(),
-      reserveEquipped: null,
-      lastDriverStandings: []
+      reserveEquipped: null
     };
 
-    // Caméra
     let bgCamStream = null, camFacing = "user";
     const toggleCamBtn = document.getElementById("toggleCamBtn");
     const flipCamBtn = document.getElementById("flipCamBtn");
@@ -751,19 +781,19 @@
     function applyEquippedGear() {
       const eqIcon = ICON_SHOP.find(i => i.id === state.equipped);
       if (eqIcon) {
-        state.picks.driver1 = { name: eqIcon.name, tag: eqIcon.code, team: eqIcon.code, num: eqIcon.num, score: eqIcon.score, color: eqIcon.color, accent: eqIcon.accent, isIcon: true };
+        state.picks.driver1 = { name: eqIcon.name, tag: eqIcon.code, team: eqIcon.code, num: eqIcon.num, score: eqIcon.score, color: eqIcon.color, accent: eqIcon.accent, hair: "#1f2937", skin: "#e8be9e", isIcon: true };
         state.locked.driver1 = true;
       }
       const eqRes = RESERVE_SHOP.find(r => r.id === state.reserveEquipped);
       if (eqRes) {
-        state.picks.driver2 = { name: eqRes.name, tag: eqRes.num, team: eqRes.team, num: eqRes.num, score: eqRes.score, color: eqRes.color, accent: eqRes.accent, isReserve: true };
+        state.picks.driver2 = { name: eqRes.name, tag: eqRes.num, team: eqRes.team, num: eqRes.num, score: eqRes.score, color: eqRes.color, accent: eqRes.accent, hair: "#3f2e21", skin: "#e8be9e", isReserve: true };
         state.locked.driver2 = true;
       }
       ["livery", "principal", "engine", "pitstops"].forEach(slotKey => {
         const hId = state.heritageEquipped[slotKey];
         const item = HERITAGE_SHOP.find(h => h.id === hId);
         if (item) {
-          state.picks[slotKey] = { name: item.name, tag: item.code, team: item.code, score: item.score, color: item.color, accent: item.accent, isHeritage: true };
+          state.picks[slotKey] = { ...item, tag: item.code, isHeritage: true };
           state.locked[slotKey] = true;
         }
       });
@@ -773,7 +803,6 @@
       }
     }
 
-    // Construit les 24 pilotes : 22 grille (avec remplacement par réserviste si pris en D1/D2) + 2 pilotes de notre écurie
     function build24Drivers() {
       const d1 = state.picks.driver1;
       const d2 = state.picks.driver2;
@@ -787,10 +816,35 @@
       });
 
       const mine2 = [
-        { ...d1, tag: d1.tag || d1.name.slice(0, 3).toUpperCase(), isMine: true, labelMine: "D1" },
-        { ...d2, tag: d2.tag || d2.name.slice(0, 3).toUpperCase(), isMine: true, labelMine: "D2" }
+        { ...d1, tag: d1.tag || d1.name.slice(0, 3).toUpperCase(), isMine: true },
+        { ...d2, tag: d2.tag || d2.name.slice(0, 3).toUpperCase(), isMine: true }
       ];
       return [...grid22, ...mine2];
+    }
+
+    function renderPrincipalSvg(item) {
+      const skin = item.skin || "#e8be9e";
+      const hair = item.hair || "#334155";
+      const hairLayer = item.bald
+        ? `<ellipse cx="45" cy="14" rx="11" ry="3" fill="${hair}" opacity="0.35"/>`
+        : `<path d="M31 23 C31 10, 59 10, 59 23 C56 16, 34 16, 31 23 Z" fill="${hair}"/>`;
+      const beardLayer = item.beard
+        ? `<path d="M35 28 C36 38, 54 38, 55 28 C51 33, 39 33, 35 28 Z" fill="${hair}" opacity="0.85"/>`
+        : "";
+      const glassesLayer = item.glasses
+        ? `<rect x="35" y="21" width="9" height="5" rx="1.5" fill="none" stroke="#0f172a" stroke-width="1.6"/><rect x="46" y="21" width="9" height="5" rx="1.5" fill="none" stroke="#0f172a" stroke-width="1.6"/><line x1="44" y1="23.5" x2="46" y2="23.5" stroke="#0f172a" stroke-width="1.5"/>`
+        : "";
+      return `<svg viewBox="0 0 90 76" width="100%" height="100%">
+        <rect width="90" height="76" fill="#eef2ff"/>
+        <circle cx="45" cy="25" r="13" fill="${skin}"/>
+        ${hairLayer}
+        <circle cx="40" cy="23.5" r="1.4" fill="#0f172a"/>
+        <circle cx="50" cy="23.5" r="1.4" fill="#0f172a"/>
+        ${glassesLayer}
+        ${beardLayer}
+        <path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/>
+        <rect x="36" y="48" width="18" height="6" rx="2" fill="${item.accent}"/>
+      </svg>`;
     }
 
     function renderLegendSvg(icon) {
@@ -801,13 +855,17 @@
       if (item.cat === "track") {
         return `<svg viewBox="0 0 64 34" width="100%" height="100%"><rect width="64" height="34" fill="#fef3c7"/><path d="${item.path}" fill="none" stroke="#92400e" stroke-width="2.8"/></svg>`;
       }
+      if (item.slot === "principal") return renderPrincipalSvg(item);
       return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#0f172a"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/><rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/></svg>`;
     }
 
     function renderArt(kind, item) {
+      if (kind === "principal") return renderPrincipalSvg(item);
       if (kind === "person") {
+        const skin = item.skin || "#e8be9e";
+        const hair = item.hair || "#27272a";
         const numBadge = item.num ? `<rect x="62" y="6" width="22" height="16" rx="4" fill="#0f172a"/><text x="73" y="18" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">${item.num}</text>` : "";
-        return `<svg viewBox="0 0 90 76" width="100%" height="100%"><rect width="90" height="76" fill="#f1f5f9"/><circle cx="45" cy="24" r="13" fill="#e8be9e"/><path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/><path d="M32 56 L45 68 L58 56" fill="none" stroke="${item.accent}" stroke-width="3.5"/>${numBadge}</svg>`;
+        return `<svg viewBox="0 0 90 76" width="100%" height="100%"><rect width="90" height="76" fill="#f1f5f9"/><circle cx="45" cy="24" r="13" fill="${skin}"/><path d="M32 22 C32 10, 58 10, 58 22 Z" fill="${hair}"/><path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/><path d="M32 56 L45 68 L58 56" fill="none" stroke="${item.accent}" stroke-width="3.5"/>${numBadge}</svg>`;
       }
       if (kind === "car") {
         return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#f8fafc"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/><rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/></svg>`;
@@ -943,13 +1001,12 @@
       else startSpin();
     }
 
-    // Live Tracker F1 30s (10s par GP, 24 monoplaces, voie des stands, classement live)
-    let raceRaf = null, forcePitBoost = 0;
+    let raceRaf = null, forcePitBoost = 0, skipCurrentPhase = null;
     const raceModal = document.getElementById("raceModal");
     const raceCanvas = document.getElementById("raceCanvas");
     const ctx = raceCanvas.getContext("2d");
 
-    function samplePathPoints(pathStr, count = 260) {
+    function samplePathPoints(pathStr, count = 240) {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
       p.setAttribute("d", pathStr);
@@ -974,6 +1031,7 @@
 
       const trackBonus = state.heritageEquipped.circuit ? 2 : 0;
       const relicBonus = state.heritageEquipped.relic ? 2 : 0;
+      const carAndEngineAvg = (state.picks.livery.score + state.picks.engine.score + state.picks.pitstops.score + state.picks.principal.score) / 4;
       const effAvg = Math.min(100, Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length) + trackBonus + relicBonus);
       const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
 
@@ -981,11 +1039,12 @@
       const driverPts = new Map(drivers24.map((_, idx) => [idx, 0]));
       let myTeamTotal = 0;
 
-      const playGp = (idx) => new Promise((resolve) => {
-        forcePitBoost = 0;
-        const circuit = state.circuits[idx];
-        document.getElementById("raceTitle").textContent = `LIVE · GP ${idx + 1}/3 — ${circuit.name}`;
-        raceModal.classList.add("open");
+      const runPhase = (circuit, cars, mode, durationMs) => new Promise((resolve) => {
+        const phasePill = document.getElementById("phasePill");
+        const posTitle = document.getElementById("posBoardTitle");
+        phasePill.textContent = mode === "quali" ? "QUALIF 10s" : "COURSE";
+        phasePill.className = `phase-pill ${mode === "race" ? "race" : ""}`;
+        posTitle.textContent = mode === "quali" ? "QUALIF LIVE" : "COURSE LIVE";
 
         const { pts, bounds } = samplePathPoints(circuit.path, 240);
         const w = Math.max(1, bounds.maxX - bounds.minX);
@@ -994,89 +1053,72 @@
         const ox = (raceCanvas.width - w * scale) / 2 - bounds.minX * scale;
         const oy = (raceCanvas.height - h * scale) / 2 - bounds.minY * scale;
 
-        const cars = drivers24.map((d, i) => ({
-          idx: i,
-          name: d.name,
-          tag: d.tag || d.name.slice(0, 3).toUpperCase(),
-          color: d.color,
-          isMine: !!d.isMine,
-          score: d.score,
-          prog: (i / 24) * 0.65,
-          laps: 0,
-          baseSpeed: 0.13 + (d.score - 68) * 0.0014 + (Math.random() * 0.015),
-          pitAt: 0.35 + (i % 7) * 0.08,
-          pitDone: false,
-          pitTimer: 0
-        }));
-
-        const gpMs = 10000; // 3 x 10s = 30s
         const start = performance.now();
-        let lastBoardUpdate = 0;
+        let lastBoard = 0;
+        let done = false;
+
+        function finish() {
+          if (done) return;
+          done = true;
+          cancelAnimationFrame(raceRaf);
+          const ranked = [...cars].sort((a, b) => (b.laps + b.prog) - (a.laps + a.prog));
+          resolve(ranked);
+        }
+
+        skipCurrentPhase = finish;
 
         function frame(now) {
           const elapsed = now - start;
-          const rem = Math.max(0, 30 - (idx * 10 + elapsed / 1000)).toFixed(1);
+          const rem = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
           document.getElementById("raceTimer").textContent = `${rem}s`;
 
           ctx.clearRect(0, 0, raceCanvas.width, raceCanvas.height);
-
-          // Tracé principal + double bordure style F1 Live
           ctx.save();
           ctx.beginPath();
           pts.forEach((pt, k) => {
-            const x = pt.x * scale + ox;
-            const y = pt.y * scale + oy;
+            const x = pt.x * scale + ox, y = pt.y * scale + oy;
             if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           });
           ctx.closePath();
-          ctx.strokeStyle = "#1e293b";
-          ctx.lineWidth = 13;
-          ctx.stroke();
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 4;
-          ctx.stroke();
-
-          // Voie des stands pointillée
+          ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 13; ctx.stroke();
+          ctx.strokeStyle = "#64748b"; ctx.lineWidth = 4; ctx.stroke();
           ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = "rgba(245, 197, 66, 0.55)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          ctx.strokeStyle = "rgba(245,197,66,0.55)"; ctx.lineWidth = 2; ctx.stroke();
           ctx.setLineDash([]);
 
-          // Mise à jour des 24 monoplaces
+          // Vitesse calibrée : ~42 tours en 20s de course (soit ~2.1 tours/s), ~8 tours en 10s de qualif
+          const targetLapsPerSec = mode === "quali" ? 0.75 : 2.1;
+
           cars.forEach(c => {
             if (c.pitTimer > 0) {
               c.pitTimer -= 0.016;
             } else {
-              const mineBoost = c.isMine ? (effAvg - 75) * 0.001 + forcePitBoost * 0.015 : 0;
-              const delta = (c.baseSpeed + mineBoost + (Math.random() - 0.48) * 0.02) * 0.016;
-              c.prog += delta;
+              const ratingFactor = (c.perf - 80) * 0.012;
+              const pitBoost = (mode === "race" && c.isMine) ? forcePitBoost * 0.06 : 0;
+              const jitter = (Math.random() - 0.5) * 0.14;
+              const lapsDelta = Math.max(0.25, targetLapsPerSec + ratingFactor + pitBoost + jitter) * 0.016;
+              c.prog += lapsDelta;
               if (c.prog >= 1) { c.prog -= 1; c.laps += 1; }
-              if (!c.pitDone && c.prog >= c.pitAt && c.laps >= 1) {
+              if (mode === "race" && !c.pitDone && c.laps >= 18 && c.prog >= c.pitAt) {
                 c.pitDone = true;
-                c.pitTimer = 1.1;
+                c.pitTimer = 0.9;
               }
             }
           });
 
           const ranked = [...cars].sort((a, b) => (b.laps + b.prog) - (a.laps + a.prog));
 
-          // Dessin des points (sans chevauchement d'étiquettes : seuls les 10 premiers + mes 2 pilotes ont un label)
           ranked.forEach((c, pos) => {
             const pIdx = Math.floor(c.prog * pts.length) % pts.length;
             const pt = pts[pIdx];
             const pitOffset = c.pitTimer > 0 ? 11 : 0;
-            const x = pt.x * scale + ox;
-            const y = pt.y * scale + oy + pitOffset;
-
+            const x = pt.x * scale + ox, y = pt.y * scale + oy + pitOffset;
             ctx.beginPath();
             ctx.arc(x, y, c.isMine ? 5.5 : 4, 0, Math.PI * 2);
-            ctx.fillStyle = c.color;
-            ctx.fill();
+            ctx.fillStyle = c.color; ctx.fill();
             ctx.lineWidth = c.isMine ? 2 : 1;
             ctx.strokeStyle = c.isMine ? "#facc15" : "#0b0f1b";
             ctx.stroke();
-
             if (pos < 8 || c.isMine) {
               ctx.fillStyle = c.isMine ? "#facc15" : "#e2e8f0";
               ctx.font = "bold 9px system-ui";
@@ -1085,39 +1127,21 @@
           });
           ctx.restore();
 
-          if (now - lastBoardUpdate > 260) {
-            lastBoardUpdate = now;
+          if (now - lastBoard > 260) {
+            lastBoard = now;
             document.getElementById("posBoardList").innerHTML = ranked.slice(0, 14).map((c, rIdx) =>
               `<div class="pos-row ${c.isMine ? "me" : ""}"><span>${rIdx + 1}</span><span class="pos-dot" style="background:${c.color}"></span><span>${c.tag}</span>${c.pitTimer > 0 ? '<span class="pos-pit">PIT</span>' : ""}</div>`
             ).join("");
-            const leader = ranked[0];
-            document.getElementById("raceTicker").textContent = `Leader : ${leader.tag} · Tour ${Math.min(58, 1 + Math.floor((elapsed / gpMs) * 58))}/58`;
+            const lapNum = Math.min(mode === "quali" ? 8 : 52, Math.max(1, Math.round(ranked[0].laps + ranked[0].prog)));
+            document.getElementById("raceTicker").textContent = mode === "quali"
+              ? `Pôle provisoire : ${ranked[0].tag} · Tour lancé ${lapNum}/8`
+              : `Leader : ${ranked[0].tag} · Tour ${lapNum}/52`;
           }
 
-          if (elapsed >= gpMs) finishGp(ranked);
+          if (elapsed >= durationMs) finish();
           else raceRaf = requestAnimationFrame(frame);
         }
 
-        function finishGp(rankedFinal) {
-          cancelAnimationFrame(raceRaf);
-          raceModal.classList.remove("open");
-
-          const order = rankedFinal || [...drivers24].map((d, i) => ({ idx: i, isMine: !!d.isMine, score: d.score + (Math.random() * 14 - 7) })).sort((a, b) => b.score - a.score);
-          let p1 = 1, p2 = 2, gpPts = 0;
-          order.forEach((c, pos) => {
-            const rank = pos + 1;
-            const pts = ptsTable[rank] || 0;
-            driverPts.set(c.idx, (driverPts.get(c.idx) || 0) + pts);
-            if (c.idx === 22) { p1 = rank; gpPts += pts; }
-            if (c.idx === 23) { p2 = rank; gpPts += pts; }
-          });
-          myTeamTotal += gpPts;
-          state.results[idx] = { p1, p2, pts: gpPts };
-          render();
-          resolve();
-        }
-
-        document.getElementById("skipRaceBtn").onclick = () => finishGp(null);
         raceRaf = requestAnimationFrame(frame);
       });
 
@@ -1125,7 +1149,47 @@
         for (let i = 0; i < 3; i++) {
           state.results[i] = { running: true };
           render();
-          await playGp(i);
+          forcePitBoost = 0;
+          const circuit = state.circuits[i];
+          document.getElementById("raceTitle").textContent = `GP ${i + 1}/3 — ${circuit.name}`;
+          raceModal.classList.add("open");
+
+          const cars = drivers24.map((d, idx) => {
+            const perf = d.isMine ? (d.score * 0.65 + carAndEngineAvg * 0.35 + trackBonus + relicBonus) : d.score;
+            return {
+              idx, name: d.name, tag: d.tag || d.name.slice(0, 3).toUpperCase(),
+              color: d.color, isMine: !!d.isMine, perf,
+              prog: (idx / 24) * 0.3, laps: 0,
+              pitAt: 0.35 + (idx % 6) * 0.1, pitDone: false, pitTimer: 0
+            };
+          });
+
+          // 1) Mini-qualif 10s
+          const qualiOrder = await runPhase(circuit, cars, "quali", 10000);
+
+          // Départ sur grille selon la qualif (P1 en tête, P24 loin derrière)
+          qualiOrder.forEach((c, gridPos) => {
+            c.prog = ((24 - gridPos) / 24) * 0.12;
+            c.laps = 0;
+            c.pitDone = false;
+            c.pitTimer = 0;
+          });
+
+          // 2) Course (20s pour un rythme de 52 tours réaliste)
+          const raceOrder = await runPhase(circuit, cars, "race", 20000);
+          raceModal.classList.remove("open");
+
+          let p1 = 24, p2 = 24, gpPts = 0;
+          raceOrder.forEach((c, pos) => {
+            const rank = pos + 1;
+            const pts = ptsTable[rank] || 0;
+            driverPts.set(c.idx, (driverPts.get(c.idx) || 0) + pts);
+            if (c.idx === 22) { p1 = rank; gpPts += pts; }
+            if (c.idx === 23) { p2 = rank; gpPts += pts; }
+          });
+          myTeamTotal += gpPts;
+          state.results[i] = { p1, p2, pts: gpPts };
+          render();
         }
 
         state.mode = "done";
@@ -1136,9 +1200,7 @@
         ).sort((a, b) => b.pts - a.pts);
 
         const driverStandings = drivers24.map((d, idx) => ({
-          name: d.name,
-          pts: driverPts.get(idx) || 0,
-          isMe: !!d.isMine
+          name: d.name, pts: driverPts.get(idx) || 0, isMe: !!d.isMine
         })).sort((a, b) => b.pts - a.pts);
 
         const rank = teamTable.findIndex(t => t.isMe) + 1;
@@ -1160,6 +1222,9 @@
       forcePitBoost = Math.min(3, forcePitBoost + 1);
       document.getElementById("raceTicker").textContent = "⚡ Undercut demandé sur Driver 1 !";
     });
+    document.getElementById("skipRaceBtn").addEventListener("click", () => {
+      if (skipCurrentPhase) skipCurrentPhase();
+    });
 
     function renderSlot(slot) {
       const item = state.picks[slot.key];
@@ -1173,7 +1238,7 @@
     function render() {
       const status = document.getElementById("statusBar");
       const stopBtn = document.getElementById("stopBtn");
-      status.textContent = state.mode === "spin" ? "Défilement actif — LOCK / STOP." : state.mode === "pick" ? "Clique UNE carte dorée." : state.mode === "racing" ? "GP 2026 en cours..." : "Saison terminée !";
+      status.textContent = state.mode === "spin" ? "Défilement actif — LOCK / STOP." : state.mode === "pick" ? "Clique UNE carte dorée." : state.mode === "racing" ? "Qualif / GP 2026 en cours..." : "Saison terminée !";
       stopBtn.disabled = state.mode !== "spin";
 
       document.getElementById("circuitsRow").innerHTML = state.circuits.map((c, i) => {
