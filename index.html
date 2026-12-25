@@ -58,10 +58,8 @@
       font-weight: 900;
       letter-spacing: 0.3px;
       margin: 4px 0 8px;
-      text-shadow: 0 2px 10px rgba(0,0,0,.6);
     }
 
-    /* 3 circuits en haut (bordure bleue comme sur l'image) */
     .circuits-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -102,40 +100,49 @@
       cursor: pointer;
     }
 
-    /* Rangée 1 : 4 cartes blanches à bordure rouge */
     .row-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 8px;
+      align-items: end;
     }
-    /* Rangée 2 : 2 cartes larges blanches à bordure rouge */
     .row-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 10px;
+      align-items: end;
     }
 
-    .slot-wrap { display: flex; flex-direction: column; align-items: center; }
+    .slot-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: flex-end;
+    }
     .slot-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
-      margin-bottom: 3px;
       text-align: center;
-      line-height: 1.05;
+      line-height: 1.08;
+      min-height: 30px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 2px;
     }
     .slot-name {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 800;
       color: #f8fafc;
-      height: 24px;
+      height: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      line-height: 1.05;
-      margin-bottom: 3px;
+      line-height: 1.08;
+      margin-bottom: 4px;
     }
     .card {
       width: 100%;
@@ -148,8 +155,8 @@
       position: relative;
       transition: transform .12s ease, box-shadow .12s ease;
     }
-    .row-4 .card { height: 92px; }
-    .row-2 .card { height: 74px; }
+    .row-4 .card { height: 94px; }
+    .row-2 .card { height: 76px; }
     .card.pickable {
       border-color: var(--gold);
       box-shadow: 0 0 14px rgba(245, 197, 66, 0.55);
@@ -163,7 +170,6 @@
       width: 100%;
       height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 3px;
@@ -172,11 +178,11 @@
       position: absolute;
       bottom: 2px;
       right: 3px;
-      font-size: 0.56rem;
+      font-size: 0.55rem;
       font-weight: 900;
       padding: 1px 4px;
       border-radius: 4px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
     }
     .card.locked .card-tag { background: var(--green); }
@@ -193,19 +199,48 @@
       margin-bottom: 8px;
       color: #fde047;
     }
-    .banner {
+
+    .standings-panel {
       display: none;
-      text-align: center;
-      background: #1f1a0c;
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 7px;
-      margin-bottom: 8px;
-      font-size: 0.78rem;
-      font-weight: 800;
+      background: #0e121b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 9px;
+      font-size: 0.71rem;
     }
-    .banner.show { display: block; }
-    .banner.lost { background: #261114; border-color: #ef4444; }
+    .standings-panel.show { display: block; }
+    .standings-header {
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .standings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .standings-col {
+      background: #151b28;
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .standings-col h3 {
+      margin: 0 0 4px;
+      font-size: 0.68rem;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .standings-list {
+      margin: 0;
+      padding-left: 16px;
+      line-height: 1.35;
+    }
+    .standings-list li.me {
+      color: var(--gold);
+      font-weight: 900;
+    }
 
     .controls {
       display: grid;
@@ -240,13 +275,23 @@
       <button class="mini-btn" id="ratingBtn" type="button">Note : --/100</button>
     </div>
 
-    <div class="banner" id="banner"></div>
-    <div class="status-bar" id="statusBar">Appuie sur PAUSE / LOCK pour figer.</div>
+    <div class="standings-panel" id="standingsPanel">
+      <div class="standings-header" id="standingsTitle"></div>
+      <div class="standings-grid">
+        <div class="standings-col">
+          <h3>Écuries (11)</h3>
+          <ol class="standings-list" id="teamStandings"></ol>
+        </div>
+        <div class="standings-col">
+          <h3>Pilotes (Top + Toi)</h3>
+          <ol class="standings-list" id="driverStandings"></ol>
+        </div>
+      </div>
+    </div>
 
-    <!-- Rangée 1 : Driver 1, Driver 2, Team Principal, Engine -->
+    <div class="status-bar" id="statusBar">Appuie sur LOCK / STOP pour figer.</div>
+
     <div class="row-4" id="rowTop"></div>
-
-    <!-- Rangée 2 : Livery, Pit Stops -->
     <div class="row-2" id="rowBottom"></div>
 
     <div class="controls">
@@ -260,52 +305,68 @@
       { name: "Melbourne", path: "M10 24 L20 9 L37 7 L54 16 L45 26 L21 26 Z" },
       { name: "Shanghai", path: "M9 22 L28 8 L53 10 L46 24 L18 25 Z" },
       { name: "Suzuka", path: "M8 24 C16 9, 26 24, 36 10 L54 18 L44 25 L16 25 Z" },
+      { name: "Sakhir", path: "M12 8 L48 8 L44 25 L14 25 Z" },
+      { name: "Jeddah", path: "M24 6 L34 14 L26 26 L36 27" },
       { name: "Silverstone", path: "M10 25 L24 9 L49 10 L54 19 L34 25 L16 25 Z" },
       { name: "Spa", path: "M9 24 L22 8 L45 9 L54 18 L36 26 L18 25 Z" },
       { name: "Monza", path: "M10 23 L52 23 L54 13 L32 10 L14 16 Z" },
       { name: "Madrid", path: "M11 9 L47 10 L53 22 L28 26 L13 19 Z" },
-      { name: "Interlagos", path: "M12 10 L48 10 L52 22 L24 25 L12 18 Z" }
+      { name: "Interlagos", path: "M12 10 L48 10 L52 22 L24 25 L12 18 Z" },
+      { name: "Abu Dhabi", path: "M10 12 L48 9 L52 20 L30 26 L12 21 Z" }
     ];
 
-    // Grille complète : tops + milieux + fonds de grille (Haas, VCARB, Alpine, Sauber/Audi, Williams, Cadillac)
+    const TEAMS_2026 = [
+      { code: "MCL", name: "McLaren", base: 96, color: "#ff8700", accent: "#111" },
+      { code: "FER", name: "Ferrari", base: 95, color: "#e10600", accent: "#f5c542" },
+      { code: "RBR", name: "Red Bull Racing", base: 94, color: "#1e41ff", accent: "#f5c542" },
+      { code: "MER", name: "Mercedes", base: 93, color: "#00d2be", accent: "#111" },
+      { code: "AST", name: "Aston Martin", base: 90, color: "#006f62", accent: "#cedc00" },
+      { code: "WIL", name: "Williams", base: 87, color: "#005aff", accent: "#38bdf8" },
+      { code: "VCB", name: "Racing Bulls (VCARB)", base: 85, color: "#2563eb", accent: "#fff" },
+      { code: "AUD", name: "Audi F1", base: 85, color: "#dc2626", accent: "#111" },
+      { code: "ALP", name: "Alpine", base: 83, color: "#0090ff", accent: "#ff5ca8" },
+      { code: "HAA", name: "Haas F1", base: 82, color: "#334155", accent: "#e10600" },
+      { code: "CAD", name: "Cadillac F1", base: 80, color: "#0f172a", accent: "#e2e8f0" }
+    ];
+
     const POOL = {
       driver1: [
-        { name: "Max Verstappen", team: "RBR", score: 99, color: "#1e41ff", accent: "#f5c542" },
-        { name: "Charles Leclerc", team: "FER", score: 95, color: "#e10600", accent: "#fff" },
-        { name: "Lando Norris", team: "MCL", score: 95, color: "#ff8700", accent: "#111" },
-        { name: "George Russell", team: "MER", score: 93, color: "#00d2be", accent: "#111" },
-        { name: "Fernando Alonso", team: "AST", score: 91, color: "#006f62", accent: "#cedc00" },
-        { name: "Pierre Gasly", team: "ALP", score: 85, color: "#0090ff", accent: "#ff5ca8" },
-        { name: "Esteban Ocon", team: "HAA", score: 84, color: "#e2e8f0", accent: "#e10600" },
-        { name: "Liam Lawson", team: "VCB", score: 83, color: "#2563eb", accent: "#f8fafc" },
-        { name: "Nico Hülkenberg", team: "AUD", score: 84, color: "#dc2626", accent: "#111" },
-        { name: "Alex Albon", team: "WIL", score: 86, color: "#005aff", accent: "#38bdf8" },
-        { name: "Antonio Giovinazzi", team: "RES", score: 78, color: "#b91c1c", accent: "#fff" }
+        { name: "Max Verstappen", team: "RBR", num: "1", score: 99, color: "#1e41ff", accent: "#f5c542" },
+        { name: "Charles Leclerc", team: "FER", num: "16", score: 95, color: "#e10600", accent: "#fff" },
+        { name: "Lando Norris", team: "MCL", num: "4", score: 95, color: "#ff8700", accent: "#111" },
+        { name: "George Russell", team: "MER", num: "63", score: 93, color: "#00d2be", accent: "#111" },
+        { name: "Fernando Alonso", team: "AST", num: "14", score: 91, color: "#006f62", accent: "#cedc00" },
+        { name: "Pierre Gasly", team: "ALP", num: "10", score: 85, color: "#0090ff", accent: "#ff5ca8" },
+        { name: "Esteban Ocon", team: "HAA", num: "31", score: 84, color: "#e2e8f0", accent: "#e10600" },
+        { name: "Liam Lawson", team: "VCB", num: "30", score: 83, color: "#2563eb", accent: "#fff" },
+        { name: "Nico Hülkenberg", team: "AUD", num: "27", score: 84, color: "#dc2626", accent: "#111" },
+        { name: "Alex Albon", team: "WIL", num: "23", score: 86, color: "#005aff", accent: "#38bdf8" },
+        { name: "Antonio Giovinazzi", team: "RES", num: "99", score: 78, color: "#b91c1c", accent: "#fff" }
       ],
       driver2: [
-        { name: "Lewis Hamilton", team: "FER", score: 96, color: "#e10600", accent: "#f5c542" },
-        { name: "Oscar Piastri", team: "MCL", score: 94, color: "#ff8700", accent: "#111" },
-        { name: "Kimi Antonelli", team: "MER", score: 89, color: "#00d2be", accent: "#111" },
-        { name: "Carlos Sainz", team: "WIL", score: 91, color: "#005aff", accent: "#fff" },
-        { name: "Lance Stroll", team: "AST", score: 80, color: "#006f62", accent: "#cedc00" },
-        { name: "Oliver Bearman", team: "HAA", score: 82, color: "#cbd5e1", accent: "#111" },
-        { name: "Isack Hadjar", team: "VCB", score: 81, color: "#1d4ed8", accent: "#fff" },
-        { name: "Jack Doohan", team: "ALP", score: 79, color: "#0284c7", accent: "#f472b6" },
-        { name: "Gabriel Bortoleto", team: "AUD", score: 80, color: "#ef4444", accent: "#111" },
-        { name: "Checo Pérez", team: "CAD", score: 82, color: "#334155", accent: "#e2e8f0" },
-        { name: "Valtteri Bottas", team: "CAD", score: 81, color: "#475569", accent: "#38bdf8" }
+        { name: "Lewis Hamilton", team: "FER", num: "44", score: 96, color: "#e10600", accent: "#f5c542" },
+        { name: "Oscar Piastri", team: "MCL", num: "81", score: 94, color: "#ff8700", accent: "#111" },
+        { name: "Kimi Antonelli", team: "MER", num: "12", score: 89, color: "#00d2be", accent: "#111" },
+        { name: "Carlos Sainz", team: "WIL", num: "55", score: 91, color: "#005aff", accent: "#fff" },
+        { name: "Lance Stroll", team: "AST", num: "18", score: 80, color: "#006f62", accent: "#cedc00" },
+        { name: "Oliver Bearman", team: "HAA", num: "87", score: 82, color: "#cbd5e1", accent: "#111" },
+        { name: "Isack Hadjar", team: "VCB", num: "6", score: 81, color: "#1d4ed8", accent: "#fff" },
+        { name: "Jack Doohan", team: "ALP", num: "7", score: 79, color: "#0284c7", accent: "#f472b6" },
+        { name: "Gabriel Bortoleto", team: "AUD", num: "5", score: 80, color: "#ef4444", accent: "#111" },
+        { name: "Checo Pérez", team: "CAD", num: "11", score: 82, color: "#334155", accent: "#e2e8f0" },
+        { name: "Valtteri Bottas", team: "CAD", num: "77", score: 81, color: "#475569", accent: "#38bdf8" }
       ],
       principal: [
-        { name: "Frédéric Vasseur", team: "FER", score: 95, color: "#e10600", accent: "#f5c542" },
         { name: "Andrea Stella", team: "MCL", score: 96, color: "#ff8700", accent: "#111" },
+        { name: "Frédéric Vasseur", team: "FER", score: 95, color: "#e10600", accent: "#f5c542" },
         { name: "Toto Wolff", team: "MER", score: 95, color: "#00d2be", accent: "#111" },
         { name: "Adrian Newey", team: "AST", score: 98, color: "#006f62", accent: "#cedc00" },
         { name: "Laurent Mekies", team: "RBR", score: 91, color: "#1e41ff", accent: "#e10600" },
         { name: "Ayao Komatsu", team: "HAA", score: 84, color: "#334155", accent: "#e10600" },
         { name: "Alan Permane", team: "VCB", score: 83, color: "#2563eb", accent: "#fff" },
-        { name: "Oliver Oakes", team: "ALP", score: 82, color: "#0284c7", accent: "#f472b6" },
+        { name: "Flavio Briatore", team: "ALP", score: 84, color: "#0284c7", accent: "#f472b6" },
         { name: "James Vowles", team: "WIL", score: 87, color: "#005aff", accent: "#fff" },
-        { name: "Mattia Binotto", team: "AUD", score: 85, color: "#dc2626", accent: "#111" },
+        { name: "Jonathan Wheatley", team: "AUD", score: 86, color: "#dc2626", accent: "#111" },
         { name: "Graeme Lowdon", team: "CAD", score: 80, color: "#475569", accent: "#e2e8f0" }
       ],
       engine: [
@@ -314,35 +375,11 @@
         { name: "Honda", team: "HON", score: 93, color: "#006f62", accent: "#cedc00" },
         { name: "Red Bull Ford", team: "RBF", score: 92, color: "#1e41ff", accent: "#f5c542" },
         { name: "Audi 2026", team: "AUD", score: 86, color: "#dc2626", accent: "#111" },
-        { name: "Alpine / Merc", team: "ALP", score: 84, color: "#0284c7", accent: "#111" },
+        { name: "Alpine", team: "ALP", score: 84, color: "#0284c7", accent: "#111" },
         { name: "Cadillac", team: "CAD", score: 81, color: "#334155", accent: "#e2e8f0" }
       ],
-      livery: [
-        { name: "Ferrari 2026", team: "FER", score: 96, color: "#e10600", accent: "#f5c542" },
-        { name: "McLaren Papaya", team: "MCL", score: 95, color: "#ff8700", accent: "#111" },
-        { name: "Red Bull Racing", team: "RBR", score: 93, color: "#1e41ff", accent: "#f5c542" },
-        { name: "Mercedes", team: "MER", score: 92, color: "#00d2be", accent: "#111" },
-        { name: "Aston Martin", team: "AST", score: 91, color: "#006f62", accent: "#cedc00" },
-        { name: "Haas F1", team: "HAA", score: 85, color: "#1e293b", accent: "#e10600" },
-        { name: "VCARB", team: "VCB", score: 87, color: "#2563eb", accent: "#fff" },
-        { name: "Alpine", team: "ALP", score: 84, color: "#0090ff", accent: "#ff5ca8" },
-        { name: "Williams", team: "WIL", score: 86, color: "#005aff", accent: "#38bdf8" },
-        { name: "Audi F1", team: "AUD", score: 90, color: "#dc2626", accent: "#111" },
-        { name: "Cadillac F1", team: "CAD", score: 85, color: "#0f172a", accent: "#e2e8f0" }
-      ],
-      pitstops: [
-        { name: "Red Bull Racing", team: "RBR", score: 98, color: "#1e41ff", accent: "#f5c542" },
-        { name: "McLaren", team: "MCL", score: 95, color: "#ff8700", accent: "#111" },
-        { name: "Ferrari", team: "FER", score: 92, color: "#e10600", accent: "#f5c542" },
-        { name: "Mercedes", team: "MER", score: 93, color: "#00d2be", accent: "#111" },
-        { name: "Aston Martin", team: "AST", score: 88, color: "#006f62", accent: "#cedc00" },
-        { name: "Williams", team: "WIL", score: 87, color: "#005aff", accent: "#38bdf8" },
-        { name: "VCARB", team: "VCB", score: 86, color: "#2563eb", accent: "#fff" },
-        { name: "Haas F1", team: "HAA", score: 82, color: "#334155", accent: "#e10600" },
-        { name: "Alpine", team: "ALP", score: 83, color: "#0284c7", accent: "#f472b6" },
-        { name: "Audi F1", team: "AUD", score: 84, color: "#dc2626", accent: "#111" },
-        { name: "Cadillac", team: "CAD", score: 80, color: "#475569", accent: "#e2e8f0" }
-      ]
+      livery: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent })),
+      pitstops: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent }))
     };
 
     const TOP_SLOTS = [
@@ -370,32 +407,38 @@
 
     function renderArt(kind, item) {
       if (kind === "person") {
+        const numBadge = item.num
+          ? `<rect x="62" y="6" width="22" height="16" rx="4" fill="#0f172a"/><text x="73" y="18" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">${item.num}</text>`
+          : "";
         return `<svg viewBox="0 0 90 76" width="100%" height="100%">
+          <rect x="0" y="0" width="90" height="76" fill="#f1f5f9"/>
           <circle cx="45" cy="24" r="13" fill="#e8be9e"/>
           <path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/>
           <path d="M32 56 L45 68 L58 56" fill="none" stroke="${item.accent}" stroke-width="3.5"/>
+          ${numBadge}
         </svg>`;
       }
       if (kind === "car") {
         return `<svg viewBox="0 0 180 62" width="100%" height="100%">
+          <rect x="0" y="0" width="180" height="62" fill="#f8fafc"/>
           <path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/>
           <path d="M62 27 L92 20 L108 27 Z" fill="#111827"/>
-          <rect x="8" y="30" width="20" height="5" rx="1" fill="${item.accent}"/>
-          <rect x="148" y="35" width="22" height="4" rx="1" fill="${item.accent}"/>
+          <rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/>
           <circle cx="44" cy="46" r="10" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5"/>
           <circle cx="136" cy="46" r="10" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5"/>
         </svg>`;
       }
       return `<svg viewBox="0 0 150 64" width="100%" height="100%">
-        <circle cx="40" cy="32" r="20" fill="${item.color}" stroke="${item.accent}" stroke-width="3"/>
-        <text x="98" y="39" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="900">${item.team}</text>
+        <rect x="6" y="8" width="138" height="48" rx="8" fill="#0f172a"/>
+        <circle cx="36" cy="32" r="14" fill="${item.color}" stroke="${item.accent}" stroke-width="2.5"/>
+        <text x="96" y="39" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${item.team}</text>
       </svg>`;
     }
 
     function rollCircuits() {
       state.circuits = [...CIRCUITS].sort(() => Math.random() - 0.5).slice(0, 3);
       state.results = [null, null, null];
-      document.getElementById("banner").className = "banner";
+      document.getElementById("standingsPanel").className = "standings-panel";
       render();
     }
 
@@ -440,12 +483,56 @@
       }
     }
 
+    function buildStandings(avg, myTotal, myD1Pts, myD2Pts) {
+      const myTeamCode = state.picks.livery.team;
+      const teamTable = TEAMS_2026.map(t => {
+        const jitter = Math.floor(Math.random() * 26) - 10;
+        const pts = t.code === myTeamCode ? myTotal : Math.max(8, Math.round((t.base - 75) * 4.2 + jitter));
+        return { name: t.name, code: t.code, pts, isMe: t.code === myTeamCode };
+      }).sort((a, b) => b.pts - a.pts);
+
+      const rivalDrivers = [
+        { name: "M. Verstappen", pts: 94 + Math.floor(Math.random() * 28) },
+        { name: "L. Norris", pts: 90 + Math.floor(Math.random() * 28) },
+        { name: "C. Leclerc", pts: 86 + Math.floor(Math.random() * 28) },
+        { name: "L. Hamilton", pts: 82 + Math.floor(Math.random() * 28) },
+        { name: "O. Piastri", pts: 80 + Math.floor(Math.random() * 26) },
+        { name: "G. Russell", pts: 76 + Math.floor(Math.random() * 24) },
+        { name: "C. Sainz", pts: 60 + Math.floor(Math.random() * 24) },
+        { name: "F. Alonso", pts: 56 + Math.floor(Math.random() * 24) }
+      ];
+      const driverTable = [
+        ...rivalDrivers,
+        { name: state.picks.driver1.name, pts: myD1Pts, isMe: true },
+        { name: state.picks.driver2.name, pts: myD2Pts, isMe: true }
+      ].sort((a, b) => b.pts - a.pts).slice(0, 10);
+
+      const myRank = teamTable.findIndex(t => t.isMe) + 1;
+      document.getElementById("standingsTitle").textContent =
+        myRank === 1
+          ? `🏆 CHAMPIONS 2026 (1er — ${myTotal} pts)`
+          : `Classement Final — Ton écurie ${myRank}e (${myTotal} pts)`;
+
+      document.getElementById("teamStandings").innerHTML = teamTable
+        .map(t => `<li class="${t.isMe ? "me" : ""}">${t.code} — ${t.pts} pts</li>`)
+        .join("");
+
+      document.getElementById("driverStandings").innerHTML = driverTable
+        .map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`)
+        .join("");
+
+      document.getElementById("standingsPanel").className = "standings-panel show";
+      document.getElementById("ratingBtn").textContent = `Note : ${avg}/100`;
+    }
+
     function runSeason() {
       state.mode = "racing";
       render();
       const avg = Math.round(ALL_SLOTS.reduce((acc, s) => acc + state.picks[s.key].score, 0) / ALL_SLOTS.length);
       const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
       let total = 0;
+      let d1Pts = 0;
+      let d2Pts = 0;
 
       [0, 1, 2].forEach((i) => {
         setTimeout(() => { state.results[i] = { running: true }; render(); }, i * 850);
@@ -454,20 +541,17 @@
           const p1 = Math.max(1, Math.min(10, base + Math.floor(Math.random() * 5) - 2));
           let p2 = Math.max(1, Math.min(12, p1 + Math.floor(Math.random() * 4)));
           if (p2 === p1) p2 = Math.min(12, p1 + 1);
-          const pts = (ptsTable[p1] || 0) + (ptsTable[p2] || 0);
-          total += pts;
-          state.results[i] = { p1, p2, pts };
+          const pts1 = ptsTable[p1] || 0;
+          const pts2 = ptsTable[p2] || 0;
+          d1Pts += pts1;
+          d2Pts += pts2;
+          total += pts1 + pts2;
+          state.results[i] = { p1, p2, pts: pts1 + pts2 };
           render();
 
           if (i === 2) {
             state.mode = "done";
-            const champ = total >= 82;
-            const banner = document.getElementById("banner");
-            banner.className = "banner show" + (champ ? "" : " lost");
-            banner.textContent = champ
-              ? `🏆 CHAMPIONS 2026 ! Total : ${total} pts`
-              : `Saison terminée — Pas de titre (${total} pts)`;
-            document.getElementById("ratingBtn").textContent = `Note : ${avg}/100`;
+            buildStandings(avg, total, d1Pts, d2Pts);
             render();
           }
         }, i * 850 + 550);
@@ -505,7 +589,7 @@
         status.textContent = "Courses 2026 en cours...";
         stopBtn.disabled = true;
       } else {
-        status.textContent = "Écurie complète !";
+        status.textContent = "Saison terminée — Classements affichés !";
         stopBtn.disabled = true;
       }
 
