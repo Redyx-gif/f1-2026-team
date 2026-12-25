@@ -89,7 +89,6 @@
       color: #f8fafc;
     }
 
-    /* Onglet latéral Icônes */
     .side-tab {
       position: sticky;
       top: 140px;
@@ -108,7 +107,6 @@
       z-index: 20;
     }
 
-    /* Tiroir boutique icônes */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -136,11 +134,7 @@
       border-bottom: 1px solid #293249;
       padding-bottom: 8px;
     }
-    .drawer-head h2 {
-      margin: 0;
-      font-size: 1rem;
-      color: var(--gold);
-    }
+    .drawer-head h2 { margin: 0; font-size: 1rem; color: var(--gold); }
     .close-btn {
       background: #1e2536;
       color: #fff;
@@ -201,7 +195,6 @@
       letter-spacing: 0.3px;
       margin: 4px 0 8px;
     }
-
     .circuits-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -256,13 +249,7 @@
       margin-bottom: 10px;
       align-items: end;
     }
-
-    .slot-wrap {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      justify-content: flex-end;
-    }
+    .slot-wrap { display: flex; flex-direction: column; height: 100%; justify-content: flex-end; }
     .slot-label {
       font-size: 0.74rem;
       font-weight: 900;
@@ -308,14 +295,7 @@
       border-color: var(--green);
       box-shadow: 0 0 10px rgba(22, 163, 74, 0.45);
     }
-    .card-inner {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px;
-    }
+    .card-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 3px; }
     .card-tag {
       position: absolute;
       bottom: 2px;
@@ -341,7 +321,6 @@
       margin-bottom: 8px;
       color: #fde047;
     }
-
     .standings-panel {
       display: none;
       background: #0e121b;
@@ -352,50 +331,15 @@
       font-size: 0.71rem;
     }
     .standings-panel.show { display: block; }
-    .standings-header {
-      font-weight: 900;
-      color: var(--gold);
-      margin-bottom: 4px;
-      text-align: center;
-    }
-    .reward-line {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 900;
-      color: #4ade80;
-      margin-bottom: 6px;
-    }
-    .standings-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .standings-col {
-      background: #151b28;
-      border-radius: 8px;
-      padding: 6px;
-    }
-    .standings-col h3 {
-      margin: 0 0 4px;
-      font-size: 0.68rem;
-      color: #93c5fd;
-      text-transform: uppercase;
-    }
-    .standings-list {
-      margin: 0;
-      padding-left: 16px;
-      line-height: 1.35;
-    }
-    .standings-list li.me {
-      color: var(--gold);
-      font-weight: 900;
-    }
+    .standings-header { font-weight: 900; color: var(--gold); margin-bottom: 4px; text-align: center; }
+    .reward-line { text-align: center; font-size: 0.72rem; font-weight: 900; color: #4ade80; margin-bottom: 6px; }
+    .standings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .standings-col { background: #151b28; border-radius: 8px; padding: 6px; }
+    .standings-col h3 { margin: 0 0 4px; font-size: 0.68rem; color: #93c5fd; text-transform: uppercase; }
+    .standings-list { margin: 0; padding-left: 16px; line-height: 1.35; }
+    .standings-list li.me { color: var(--gold); font-weight: 900; }
 
-    .controls {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 8px;
-    }
+    .controls { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
     .controls button {
       border: 0;
       border-radius: 11px;
@@ -437,7 +381,7 @@
             <ol class="standings-list" id="teamStandings"></ol>
           </div>
           <div class="standings-col">
-            <h3>Pilotes (Top + Toi)</h3>
+            <h3>Pilotes (Top 10)</h3>
             <ol class="standings-list" id="driverStandings"></ol>
           </div>
         </div>
@@ -457,7 +401,6 @@
     <button class="side-tab" id="openShopBtn" type="button">★ ICÔNES</button>
   </div>
 
-  <!-- Boutique latérale d'icônes -->
   <div class="drawer-backdrop" id="shopBackdrop" aria-hidden="true">
     <aside class="drawer">
       <div class="drawer-head">
@@ -465,15 +408,15 @@
         <button class="close-btn" id="closeShopBtn" type="button">✕</button>
       </div>
       <div class="drawer-note">
-        Gagne des <strong>CR</strong> : <strong>+150 CR</strong> Constructeurs (1er), <strong>+100 CR</strong> Pilotes (1er),
-        <strong>+50 CR</strong> Top 3 Écurie, <strong>+15 CR</strong> par victoire. Icône équipée : <strong>+2 note</strong>.
+        Récompenses : <strong>+150 CR</strong> Titre Constructeurs, <strong>+100 CR</strong> Titre Pilotes,
+        <strong>+50 CR</strong> Top 3 Écurie, <strong>+25 CR</strong> par victoire. Icône équipée : <strong>+3 note</strong>.
       </div>
       <div id="shopList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </aside>
   </div>
 
   <script>
-    const STORAGE_KEY = "f1_2026_icons_save_v1";
+    const STORAGE_KEY = "f1_2026_icons_save_v2";
 
     const ICON_SHOP = [
       { id: "senna", name: "Ayrton Senna", era: "1984–1994", code: "SEN", price: 180, color: "#facc15", accent: "#16a34a" },
@@ -583,19 +526,14 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { credits: 0, owned: [], equipped: null };
-        const parsed = JSON.parse(raw);
-        return {
-          credits: Number(parsed.credits) || 0,
-          owned: Array.isArray(parsed.owned) ? parsed.owned : [],
-          equipped: parsed.equipped || null
-        };
+        const p = JSON.parse(raw);
+        return { credits: Number(p.credits) || 0, owned: Array.isArray(p.owned) ? p.owned : [], equipped: p.equipped || null };
       } catch {
         return { credits: 0, owned: [], equipped: null };
       }
     }
 
     const save = loadSave();
-
     const state = {
       circuits: [],
       results: [null, null, null],
@@ -603,6 +541,7 @@
       locked: {},
       mode: "spin",
       timer: null,
+      raceTimers: [],
       credits: save.credits,
       owned: new Set(save.owned),
       equipped: save.equipped
@@ -619,6 +558,11 @@
     }
 
     const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function clearRaceTimers() {
+      state.raceTimers.forEach(t => clearTimeout(t));
+      state.raceTimers = [];
+    }
 
     function renderLegendSvg(icon) {
       return `<svg viewBox="0 0 60 60" width="100%" height="100%">
@@ -673,11 +617,8 @@
         const equipped = state.equipped === icon.id;
         const canAfford = state.credits >= icon.price;
         let btn = `<button class="shop-btn buy" data-buy="${icon.id}" ${canAfford ? "" : "disabled"}>${icon.price} CR</button>`;
-        if (equipped) {
-          btn = `<button class="shop-btn equipped" data-equip="${icon.id}">Équipée</button>`;
-        } else if (owned) {
-          btn = `<button class="shop-btn equip" data-equip="${icon.id}">Équiper</button>`;
-        }
+        if (equipped) btn = `<button class="shop-btn equipped" data-equip="${icon.id}">Équipée</button>`;
+        else if (owned) btn = `<button class="shop-btn equip" data-equip="${icon.id}">Équiper</button>`;
         return `
           <div class="shop-card ${owned ? "owned" : ""} ${equipped ? "equipped" : ""}">
             <div class="shop-avatar">${renderLegendSvg(icon)}</div>
@@ -731,8 +672,7 @@
           if (!state.locked[s.key]) state.picks[s.key] = pickRandom(POOL[s.key]);
         });
         if (!state.locked.driver1 && !state.locked.driver2 && state.picks.driver1?.name === state.picks.driver2?.name) {
-          const others = ALL_DRIVERS.filter(d => d.name !== state.picks.driver1.name);
-          state.picks.driver2 = pickRandom(others);
+          state.picks.driver2 = pickRandom(ALL_DRIVERS.filter(d => d.name !== state.picks.driver1.name));
         }
         render();
       }, 105);
@@ -740,6 +680,8 @@
     }
 
     function startGame() {
+      clearInterval(state.timer);
+      clearRaceTimers();
       ALL_SLOTS.forEach(s => {
         state.locked[s.key] = false;
         state.picks[s.key] = pickRandom(POOL[s.key]);
@@ -774,23 +716,22 @@
     function buildStandings(effAvg, myTotal, myD1Pts, myD2Pts) {
       const myTeamCode = state.picks.livery.team;
       const teamTable = TEAMS_2026.map(t => {
-        const jitter = Math.floor(Math.random() * 28) - 14;
-        const pts = t.code === myTeamCode
-          ? myTotal
-          : Math.max(8, Math.round((t.base - 78) * 3.1 + jitter));
-        return { name: t.name, code: t.code, pts, isMe: t.code === myTeamCode };
+        if (t.code === myTeamCode) return { name: t.name, code: t.code, pts: myTotal, isMe: true };
+        const scale = Math.max(0.55, (effAvg - 72) / 22);
+        const pts = Math.max(6, Math.round(((t.base - 79) * 3.2 + Math.random() * 26) * scale));
+        return { name: t.name, code: t.code, pts, isMe: false };
       }).sort((a, b) => b.pts - a.pts);
 
       const myNames = new Set([state.picks.driver1.name, state.picks.driver2.name]);
       const rivalDrivers = [
-        { name: "M. Verstappen", pts: 58 + Math.floor(Math.random() * 34) },
-        { name: "L. Norris", pts: 54 + Math.floor(Math.random() * 34) },
-        { name: "C. Leclerc", pts: 52 + Math.floor(Math.random() * 32) },
-        { name: "L. Hamilton", pts: 50 + Math.floor(Math.random() * 32) },
-        { name: "O. Piastri", pts: 48 + Math.floor(Math.random() * 30) },
-        { name: "G. Russell", pts: 44 + Math.floor(Math.random() * 30) },
-        { name: "C. Sainz", pts: 36 + Math.floor(Math.random() * 26) },
-        { name: "F. Alonso", pts: 34 + Math.floor(Math.random() * 26) }
+        { name: "M. Verstappen", pts: 38 + Math.floor(Math.random() * 34) },
+        { name: "L. Norris", pts: 36 + Math.floor(Math.random() * 32) },
+        { name: "C. Leclerc", pts: 34 + Math.floor(Math.random() * 30) },
+        { name: "L. Hamilton", pts: 32 + Math.floor(Math.random() * 30) },
+        { name: "O. Piastri", pts: 30 + Math.floor(Math.random() * 28) },
+        { name: "G. Russell", pts: 26 + Math.floor(Math.random() * 26) },
+        { name: "C. Sainz", pts: 20 + Math.floor(Math.random() * 22) },
+        { name: "F. Alonso", pts: 18 + Math.floor(Math.random() * 22) }
       ].filter(d => !myNames.has(d.name));
 
       const driverTable = [
@@ -811,7 +752,7 @@
       if (myTeamRank === 1) { reward += 150; parts.push("Titre Constructeurs +150 CR"); }
       else if (myTeamRank <= 3) { reward += 50; parts.push("Top 3 Écurie +50 CR"); }
       if (myBestDriverRank === 1) { reward += 100; parts.push("Titre Pilotes +100 CR"); }
-      if (winsCount > 0) { reward += winsCount * 15; parts.push(`${winsCount} victoire(s) +${winsCount * 15} CR`); }
+      if (winsCount > 0) { reward += winsCount * 25; parts.push(`${winsCount} victoire(s) +${winsCount * 25} CR`); }
 
       state.credits += reward;
       persistSave();
@@ -840,10 +781,12 @@
     }
 
     function runSeason() {
+      clearRaceTimers();
       state.mode = "racing";
       render();
+
       const rawAvg = Math.round(ALL_SLOTS.reduce((acc, s) => acc + state.picks[s.key].score, 0) / ALL_SLOTS.length);
-      const iconBonus = state.equipped ? 2 : 0;
+      const iconBonus = state.equipped ? 3 : 0;
       const effAvg = Math.min(100, rawAvg + iconBonus);
 
       const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
@@ -852,15 +795,15 @@
       let d2Pts = 0;
 
       [0, 1, 2].forEach((i) => {
-        setTimeout(() => { state.results[i] = { running: true }; render(); }, i * 850);
-        setTimeout(() => {
-          const expected = Math.max(1.2, 13.5 - (effAvg - 78) * 0.65);
-          const bell = (Math.random() + Math.random() - 1) * 5.0;
-          const p1 = Math.max(1, Math.min(20, Math.round(expected + bell)));
+        state.raceTimers.push(setTimeout(() => { state.results[i] = { running: true }; render(); }, i * 750));
+        state.raceTimers.push(setTimeout(() => {
+          const expected = Math.max(1, 11 - (effAvg - 76) * 0.55);
+          const bell = (Math.random() + Math.random() - 1) * 4.5;
+          const p1 = Math.max(1, Math.min(18, Math.round(expected + bell)));
 
-          const d2Delta = (state.picks.driver2.score - state.picks.driver1.score) * -0.12;
-          let p2 = Math.max(1, Math.min(22, Math.round(p1 + d2Delta + (Math.random() * 7 - 1.5))));
-          if (p2 === p1) p2 = Math.min(22, p1 + 1);
+          const d2Delta = (state.picks.driver2.score - state.picks.driver1.score) * -0.15;
+          let p2 = Math.max(1, Math.min(20, Math.round(p1 + d2Delta + (Math.random() * 6 - 1))));
+          if (p2 === p1) p2 = Math.min(20, p1 + 1);
 
           const pts1 = ptsTable[p1] || 0;
           const pts2 = ptsTable[p2] || 0;
@@ -875,7 +818,7 @@
             buildStandings(effAvg, total, d1Pts, d2Pts);
             render();
           }
-        }, i * 850 + 550);
+        }, i * 750 + 480));
       });
     }
 
