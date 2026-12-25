@@ -3,439 +3,539 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F1 2026 Team Builder</title>
+  <title>Building the Best F1 Team — 2026</title>
   <style>
     :root {
-      --bg: #08090c;
-      --panel: #12151e;
-      --card: #1a1f2c;
-      --accent: #e10600;
+      --bg: #0b0c10;
+      --red: #e10600;
+      --blue: #2563eb;
       --gold: #f5c542;
-      --green: #22c55e;
-      --blue: #38bdf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --green: #16a34a;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
     }
     * { box-sizing: border-box; touch-action: manipulation; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #5a0b0b 0%, #1c080a 32%, var(--bg) 70%);
-      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.35), transparent 45%),
+        linear-gradient(180deg, #161820 0%, var(--bg) 100%);
+      color: #fff;
       display: flex;
       justify-content: center;
-      padding: 10px;
       min-height: 100vh;
+      padding: 10px;
     }
-    .app {
+    .phone {
       width: 100%;
-      max-width: 440px;
-      background: rgba(16, 19, 28, 0.96);
-      border: 1px solid #383e52;
-      border-radius: 22px;
-      padding: 14px;
+      max-width: 430px;
+      background: #141720;
+      border: 1px solid #2e3548;
+      border-radius: 26px;
+      padding: 14px 12px 16px;
       box-shadow: 0 24px 60px rgba(0,0,0,.75);
     }
-    .header { text-align: center; margin-bottom: 10px; }
-    .f1-tag {
-      display: inline-block;
-      background: var(--accent);
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+    .badge-live {
+      background: var(--red);
       color: #fff;
       font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-style: italic;
-      font-size: 0.72rem;
-      padding: 2px 10px;
-      border-radius: 4px;
     }
-    h1 { margin: 4px 0 0; font-size: 1.1rem; font-weight: 900; text-transform: uppercase; }
-    .races {
+    .section-title {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin: 4px 0 8px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.6);
+    }
+
+    /* 3 circuits en haut (bordure bleue comme sur l'image) */
+    .circuits-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 8px;
     }
-    .race-card {
-      background: var(--card);
-      border: 1px solid #2e3548;
-      border-radius: 12px;
-      padding: 7px 4px;
-      text-align: center;
-    }
-    .race-card.running { border-color: var(--blue); }
-    .race-card.done { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,66,.2); }
-    .race-name { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
-    .race-res { font-size: 0.64rem; color: var(--gold); margin-top: 3px; min-height: 26px; }
-    .sub-btn {
-      width: 100%;
-      margin-bottom: 10px;
-      padding: 7px;
+    .circuit-box {
+      background: #e5e7eb;
+      border: 3px solid var(--blue);
       border-radius: 10px;
-      border: 1px solid #383e52;
-      background: #1b2130;
-      color: var(--text);
-      font-weight: 800;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .phase-bar {
+      padding: 6px 4px;
       text-align: center;
+      color: var(--text-dark);
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .circuit-box.done { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,66,.35); }
+    .circuit-name { font-size: 0.68rem; font-weight: 900; text-transform: uppercase; }
+    .circuit-pts { font-size: 0.64rem; font-weight: 800; color: #b91c1c; min-height: 24px; }
+
+    .mini-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mini-btn {
+      background: #1f2534;
+      color: #f8fafc;
+      border: 1px solid #39425a;
+      border-radius: 8px;
+      padding: 6px;
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: #171c28;
-      border: 1px solid #2c3347;
-      margin-bottom: 10px;
-      color: var(--blue);
-    }
-    .phase-bar.pick { color: var(--gold); border-color: var(--gold); }
-    .phase-bar.done { color: var(--green); border-color: var(--green); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-    }
-    .slot {
-      background: var(--card);
-      border: 2px solid #2f374c;
-      border-radius: 14px;
-      padding: 8px;
       cursor: pointer;
     }
-    .slot.spinning { border-color: var(--blue); }
-    .slot.choose-me { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,66,.25); }
-    .slot.locked { border-color: var(--green); }
-    .slot-label { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: var(--muted); text-align: center; }
-    .slot-visual {
-      height: 62px;
-      border-radius: 9px;
+
+    /* Rangée 1 : 4 cartes blanches à bordure rouge */
+    .row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    /* Rangée 2 : 2 cartes larges blanches à bordure rouge */
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .slot-wrap { display: flex; flex-direction: column; align-items: center; }
+    .slot-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-bottom: 3px;
+      text-align: center;
+      line-height: 1.05;
+    }
+    .slot-name {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #f8fafc;
+      height: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 5px 0;
-      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+      line-height: 1.05;
+      margin-bottom: 3px;
+    }
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 3px solid var(--red);
+      border-radius: 8px;
+      color: var(--text-dark);
+      cursor: pointer;
       overflow: hidden;
+      position: relative;
+      transition: transform .12s ease, box-shadow .12s ease;
     }
-    .slot-name { font-size: 0.82rem; font-weight: 800; text-align: center; }
-    .slot-score { font-size: 0.68rem; color: var(--gold); text-align: center; margin-top: 2px; }
-    .slot-badge {
-      margin-top: 5px;
-      font-size: 0.6rem;
-      font-weight: 800;
-      text-align: center;
+    .row-4 .card { height: 92px; }
+    .row-2 .card { height: 74px; }
+    .card.pickable {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(245, 197, 66, 0.55);
+      transform: translateY(-2px);
+    }
+    .card.locked {
+      border-color: var(--green);
+      box-shadow: 0 0 10px rgba(22, 163, 74, 0.45);
+    }
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       padding: 3px;
-      border-radius: 999px;
-      background: #232a3c;
-      color: var(--blue);
     }
-    .slot.choose-me .slot-badge { background: rgba(245,197,66,0.2); color: var(--gold); }
-    .slot.locked .slot-badge { background: rgba(34,197,94,0.2); color: var(--green); }
-    .champ-banner {
-      display: none;
-      background: linear-gradient(135deg, #423108, #1c180f);
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-      margin-bottom: 10px;
+    .card-tag {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-size: 0.56rem;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
     }
-    .champ-banner.show { display: block; }
-    .champ-banner.lost { background: #2c1215; border-color: #ef4444; }
-    .rating-box {
-      margin: 10px 0;
+    .card.locked .card-tag { background: var(--green); }
+    .card.pickable .card-tag { background: var(--gold); color: #111; }
+
+    .status-bar {
       text-align: center;
-      background: #0f121a;
-      border: 1px solid #2d3448;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #0f131c;
+      border: 1px solid #2d354b;
       border-radius: 10px;
       padding: 7px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--gold);
+      margin-bottom: 8px;
+      color: #fde047;
     }
-    .controls { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+    .banner {
+      display: none;
+      text-align: center;
+      background: #1f1a0c;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 7px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .banner.show { display: block; }
+    .banner.lost { background: #261114; border-color: #ef4444; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+    }
     .controls button {
       border: 0;
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 11px;
       font-weight: 900;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
-    .btn-lock { background: linear-gradient(135deg, #f5c542, #d99b16); color: #111; }
-    .btn-lock:disabled { opacity: 0.4; }
-    .btn-restart { background: var(--accent); color: #fff; }
+    .btn-stop { background: linear-gradient(135deg, #facc15, #eab308); color: #111; }
+    .btn-stop:disabled { opacity: 0.4; }
+    .btn-reset { background: var(--red); color: #fff; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div class="f1-tag">F1 2026</div>
-      <h1>Building the Best F1 Team</h1>
+  <div class="phone">
+    <div class="top-bar">
+      <span class="badge-live">F1 2026</span>
+      <span>BUILDING THE BEST F1 TEAM!</span>
     </div>
 
-    <div class="races" id="races"></div>
-    <button class="sub-btn" id="rerollCircuitsBtn" type="button">🎲 Tirer 3 circuits 2026</button>
+    <div class="section-title">Racing Circuits:</div>
+    <div class="circuits-row" id="circuitsRow"></div>
 
-    <div class="champ-banner" id="champBanner">
-      <div id="champTitle" style="font-weight:900;color:var(--gold)"></div>
-      <div id="champSub" style="font-size:0.74rem;margin-top:2px"></div>
+    <div class="mini-actions">
+      <button class="mini-btn" id="rerollCircuitsBtn" type="button">🎲 Nouveaux circuits</button>
+      <button class="mini-btn" id="ratingBtn" type="button">Note : --/100</button>
     </div>
 
-    <div class="phase-bar" id="phaseBar">Appuie sur LOCK pour figer !</div>
-    <div class="grid" id="slots"></div>
-    <div class="rating-box" id="ratingBox">Note : --/100</div>
+    <div class="banner" id="banner"></div>
+    <div class="status-bar" id="statusBar">Appuie sur PAUSE / LOCK pour figer.</div>
+
+    <!-- Rangée 1 : Driver 1, Driver 2, Team Principal, Engine -->
+    <div class="row-4" id="rowTop"></div>
+
+    <!-- Rangée 2 : Livery, Pit Stops -->
+    <div class="row-2" id="rowBottom"></div>
 
     <div class="controls">
-      <button class="btn-lock" id="lockBtn" type="button">⏸ LOCK / STOP</button>
-      <button class="btn-restart" id="restartBtn" type="button">↻ Rejouer</button>
+      <button class="btn-stop" id="stopBtn" type="button">⏸ LOCK / STOP</button>
+      <button class="btn-reset" id="resetBtn" type="button">↻ Rejouer</button>
     </div>
   </div>
 
   <script>
-    const RACES_2026 = [
-      { name: "Melbourne", path: "M10 24 L20 10 L36 8 L52 16 L44 26 L22 26 Z" },
-      { name: "Shanghai", path: "M9 22 L28 8 L52 10 L46 24 L18 25 Z" },
-      { name: "Suzuka", path: "M8 24 C16 10, 26 24, 35 11 L54 18 L44 25 L16 25 Z" },
-      { name: "Silverstone", path: "M10 25 L24 10 L48 11 L53 19 L34 25 L16 25 Z" },
-      { name: "Spa", path: "M9 24 L22 9 L44 9 L53 18 L36 26 L18 25 Z" },
-      { name: "Monza", path: "M10 23 L50 23 L53 13 L32 10 L14 16 Z" },
-      { name: "Madrid", path: "M12 9 L46 10 L52 22 L28 26 L14 19 Z" },
-      { name: "Abu Dhabi", path: "M10 12 L48 9 L52 20 L30 26 L12 21 Z" }
+    const CIRCUITS = [
+      { name: "Melbourne", path: "M10 24 L20 9 L37 7 L54 16 L45 26 L21 26 Z" },
+      { name: "Shanghai", path: "M9 22 L28 8 L53 10 L46 24 L18 25 Z" },
+      { name: "Suzuka", path: "M8 24 C16 9, 26 24, 36 10 L54 18 L44 25 L16 25 Z" },
+      { name: "Silverstone", path: "M10 25 L24 9 L49 10 L54 19 L34 25 L16 25 Z" },
+      { name: "Spa", path: "M9 24 L22 8 L45 9 L54 18 L36 26 L18 25 Z" },
+      { name: "Monza", path: "M10 23 L52 23 L54 13 L32 10 L14 16 Z" },
+      { name: "Madrid", path: "M11 9 L47 10 L53 22 L28 26 L13 19 Z" },
+      { name: "Interlagos", path: "M12 10 L48 10 L52 22 L24 25 L12 18 Z" }
     ];
 
+    // Grille complète : tops + milieux + fonds de grille (Haas, VCARB, Alpine, Sauber/Audi, Williams, Cadillac)
     const POOL = {
       driver1: [
         { name: "Max Verstappen", team: "RBR", score: 99, color: "#1e41ff", accent: "#f5c542" },
-        { name: "Charles Leclerc", team: "FER", score: 95, color: "#e10600", accent: "#ffffff" },
-        { name: "Lando Norris", team: "MCL", score: 95, color: "#ff8700", accent: "#111111" },
-        { name: "George Russell", team: "MER", score: 93, color: "#00d2be", accent: "#111111" },
-        { name: "Fernando Alonso", team: "AST", score: 91, color: "#006f62", accent: "#cedc00" }
+        { name: "Charles Leclerc", team: "FER", score: 95, color: "#e10600", accent: "#fff" },
+        { name: "Lando Norris", team: "MCL", score: 95, color: "#ff8700", accent: "#111" },
+        { name: "George Russell", team: "MER", score: 93, color: "#00d2be", accent: "#111" },
+        { name: "Fernando Alonso", team: "AST", score: 91, color: "#006f62", accent: "#cedc00" },
+        { name: "Pierre Gasly", team: "ALP", score: 85, color: "#0090ff", accent: "#ff5ca8" },
+        { name: "Esteban Ocon", team: "HAA", score: 84, color: "#e2e8f0", accent: "#e10600" },
+        { name: "Liam Lawson", team: "VCB", score: 83, color: "#2563eb", accent: "#f8fafc" },
+        { name: "Nico Hülkenberg", team: "AUD", score: 84, color: "#dc2626", accent: "#111" },
+        { name: "Alex Albon", team: "WIL", score: 86, color: "#005aff", accent: "#38bdf8" },
+        { name: "Antonio Giovinazzi", team: "RES", score: 78, color: "#b91c1c", accent: "#fff" }
       ],
       driver2: [
         { name: "Lewis Hamilton", team: "FER", score: 96, color: "#e10600", accent: "#f5c542" },
-        { name: "Oscar Piastri", team: "MCL", score: 94, color: "#ff8700", accent: "#111111" },
-        { name: "Kimi Antonelli", team: "MER", score: 89, color: "#00d2be", accent: "#ffffff" },
-        { name: "Carlos Sainz", team: "WIL", score: 91, color: "#005aff", accent: "#ffffff" },
-        { name: "Sergio Pérez", team: "CAD", score: 83, color: "#64748b", accent: "#ffffff" }
+        { name: "Oscar Piastri", team: "MCL", score: 94, color: "#ff8700", accent: "#111" },
+        { name: "Kimi Antonelli", team: "MER", score: 89, color: "#00d2be", accent: "#111" },
+        { name: "Carlos Sainz", team: "WIL", score: 91, color: "#005aff", accent: "#fff" },
+        { name: "Lance Stroll", team: "AST", score: 80, color: "#006f62", accent: "#cedc00" },
+        { name: "Oliver Bearman", team: "HAA", score: 82, color: "#cbd5e1", accent: "#111" },
+        { name: "Isack Hadjar", team: "VCB", score: 81, color: "#1d4ed8", accent: "#fff" },
+        { name: "Jack Doohan", team: "ALP", score: 79, color: "#0284c7", accent: "#f472b6" },
+        { name: "Gabriel Bortoleto", team: "AUD", score: 80, color: "#ef4444", accent: "#111" },
+        { name: "Checo Pérez", team: "CAD", score: 82, color: "#334155", accent: "#e2e8f0" },
+        { name: "Valtteri Bottas", team: "CAD", score: 81, color: "#475569", accent: "#38bdf8" }
       ],
       principal: [
-        { name: "Fred Vasseur", team: "FER", score: 95, color: "#e10600", accent: "#f5c542" },
-        { name: "Andrea Stella", team: "MCL", score: 96, color: "#ff8700", accent: "#111111" },
-        { name: "Toto Wolff", team: "MER", score: 95, color: "#00d2be", accent: "#111111" },
+        { name: "Frédéric Vasseur", team: "FER", score: 95, color: "#e10600", accent: "#f5c542" },
+        { name: "Andrea Stella", team: "MCL", score: 96, color: "#ff8700", accent: "#111" },
+        { name: "Toto Wolff", team: "MER", score: 95, color: "#00d2be", accent: "#111" },
         { name: "Adrian Newey", team: "AST", score: 98, color: "#006f62", accent: "#cedc00" },
-        { name: "Laurent Mekies", team: "RBR", score: 91, color: "#1e41ff", accent: "#e10600" }
+        { name: "Laurent Mekies", team: "RBR", score: 91, color: "#1e41ff", accent: "#e10600" },
+        { name: "Ayao Komatsu", team: "HAA", score: 84, color: "#334155", accent: "#e10600" },
+        { name: "Alan Permane", team: "VCB", score: 83, color: "#2563eb", accent: "#fff" },
+        { name: "Oliver Oakes", team: "ALP", score: 82, color: "#0284c7", accent: "#f472b6" },
+        { name: "James Vowles", team: "WIL", score: 87, color: "#005aff", accent: "#fff" },
+        { name: "Mattia Binotto", team: "AUD", score: 85, color: "#dc2626", accent: "#111" },
+        { name: "Graeme Lowdon", team: "CAD", score: 80, color: "#475569", accent: "#e2e8f0" }
       ],
       engine: [
-        { name: "Mercedes AMG", team: "MER", score: 96, color: "#00d2be", accent: "#111111" },
+        { name: "Mercedes AMG", team: "MER", score: 96, color: "#00d2be", accent: "#111" },
         { name: "Ferrari", team: "FER", score: 94, color: "#e10600", accent: "#f5c542" },
-        { name: "Honda (Aston)", team: "HON", score: 93, color: "#006f62", accent: "#cedc00" },
+        { name: "Honda", team: "HON", score: 93, color: "#006f62", accent: "#cedc00" },
         { name: "Red Bull Ford", team: "RBF", score: 92, color: "#1e41ff", accent: "#f5c542" },
-        { name: "Audi 2026", team: "AUD", score: 86, color: "#e11d48", accent: "#ffffff" }
+        { name: "Audi 2026", team: "AUD", score: 86, color: "#dc2626", accent: "#111" },
+        { name: "Alpine / Merc", team: "ALP", score: 84, color: "#0284c7", accent: "#111" },
+        { name: "Cadillac", team: "CAD", score: 81, color: "#334155", accent: "#e2e8f0" }
       ],
       livery: [
-        { name: "McLaren 2026", team: "MCL", score: 95, color: "#ff8700", accent: "#111111" },
-        { name: "Ferrari Rosso", team: "FER", score: 96, color: "#e10600", accent: "#f5c542" },
-        { name: "Red Bull Racing", team: "RBR", score: 93, color: "#1e41ff", accent: "#e10600" },
-        { name: "Mercedes Petronas", team: "MER", score: 92, color: "#00d2be", accent: "#111111" },
-        { name: "Audi F1", team: "AUD", score: 90, color: "#e11d48", accent: "#111111" }
+        { name: "Ferrari 2026", team: "FER", score: 96, color: "#e10600", accent: "#f5c542" },
+        { name: "McLaren Papaya", team: "MCL", score: 95, color: "#ff8700", accent: "#111" },
+        { name: "Red Bull Racing", team: "RBR", score: 93, color: "#1e41ff", accent: "#f5c542" },
+        { name: "Mercedes", team: "MER", score: 92, color: "#00d2be", accent: "#111" },
+        { name: "Aston Martin", team: "AST", score: 91, color: "#006f62", accent: "#cedc00" },
+        { name: "Haas F1", team: "HAA", score: 85, color: "#1e293b", accent: "#e10600" },
+        { name: "VCARB", team: "VCB", score: 87, color: "#2563eb", accent: "#fff" },
+        { name: "Alpine", team: "ALP", score: 84, color: "#0090ff", accent: "#ff5ca8" },
+        { name: "Williams", team: "WIL", score: 86, color: "#005aff", accent: "#38bdf8" },
+        { name: "Audi F1", team: "AUD", score: 90, color: "#dc2626", accent: "#111" },
+        { name: "Cadillac F1", team: "CAD", score: 85, color: "#0f172a", accent: "#e2e8f0" }
       ],
       pitstops: [
         { name: "Red Bull Racing", team: "RBR", score: 98, color: "#1e41ff", accent: "#f5c542" },
-        { name: "McLaren", team: "MCL", score: 94, color: "#ff8700", accent: "#111111" },
-        { name: "Ferrari", team: "FER", score: 91, color: "#e10600", accent: "#f5c542" },
-        { name: "Mercedes", team: "MER", score: 92, color: "#00d2be", accent: "#111111" }
+        { name: "McLaren", team: "MCL", score: 95, color: "#ff8700", accent: "#111" },
+        { name: "Ferrari", team: "FER", score: 92, color: "#e10600", accent: "#f5c542" },
+        { name: "Mercedes", team: "MER", score: 93, color: "#00d2be", accent: "#111" },
+        { name: "Aston Martin", team: "AST", score: 88, color: "#006f62", accent: "#cedc00" },
+        { name: "Williams", team: "WIL", score: 87, color: "#005aff", accent: "#38bdf8" },
+        { name: "VCARB", team: "VCB", score: 86, color: "#2563eb", accent: "#fff" },
+        { name: "Haas F1", team: "HAA", score: 82, color: "#334155", accent: "#e10600" },
+        { name: "Alpine", team: "ALP", score: 83, color: "#0284c7", accent: "#f472b6" },
+        { name: "Audi F1", team: "AUD", score: 84, color: "#dc2626", accent: "#111" },
+        { name: "Cadillac", team: "CAD", score: 80, color: "#475569", accent: "#e2e8f0" }
       ]
     };
 
-    const CATEGORIES = [
+    const TOP_SLOTS = [
       { key: "driver1", label: "Driver 1", kind: "person" },
       { key: "driver2", label: "Driver 2", kind: "person" },
       { key: "principal", label: "Team Principal", kind: "person" },
-      { key: "engine", label: "Engine", kind: "logo" },
+      { key: "engine", label: "Engine", kind: "logo" }
+    ];
+    const BOTTOM_SLOTS = [
       { key: "livery", label: "Livery", kind: "car" },
       { key: "pitstops", label: "Pit Stops", kind: "logo" }
     ];
+    const ALL_SLOTS = [...TOP_SLOTS, ...BOTTOM_SLOTS];
 
     const state = {
-      races: [],
-      raceResults: [null, null, null],
+      circuits: [],
+      results: [null, null, null],
       picks: {},
       locked: {},
-      mode: "spinning",
+      mode: "spin",
       timer: null
     };
 
-    const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-    function drawVisual(kind, item) {
+    function renderArt(kind, item) {
       if (kind === "person") {
-        return `<svg width="90" height="58" viewBox="0 0 90 58">
-          <circle cx="38" cy="20" r="11" fill="#e8be9e"/>
-          <path d="M18 58 C18 36, 58 36, 58 58 Z" fill="${item.color}"/>
-          <path d="M27 42 L38 52 L49 42" fill="none" stroke="${item.accent}" stroke-width="3"/>
-          <rect x="56" y="6" width="28" height="15" rx="4" fill="rgba(0,0,0,0.8)" stroke="${item.accent}" stroke-width="1"/>
-          <text x="70" y="17" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${item.team}</text>
+        return `<svg viewBox="0 0 90 76" width="100%" height="100%">
+          <circle cx="45" cy="24" r="13" fill="#e8be9e"/>
+          <path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/>
+          <path d="M32 56 L45 68 L58 56" fill="none" stroke="${item.accent}" stroke-width="3.5"/>
         </svg>`;
       }
       if (kind === "car") {
-        return `<svg width="110" height="50" viewBox="0 0 110 50">
-          <path d="M8 34 L26 24 L62 20 L92 26 L102 35 L10 35 Z" fill="${item.color}"/>
-          <path d="M36 22 L54 17 L64 22 Z" fill="#111"/>
-          <rect x="6" y="25" width="12" height="4" rx="1" fill="${item.accent}"/>
-          <rect x="88" y="29" width="15" height="3" rx="1" fill="${item.accent}"/>
-          <circle cx="28" cy="36" r="8" fill="#0b0f19" stroke="#f1f5f9" stroke-width="2"/>
-          <circle cx="80" cy="36" r="8" fill="#0b0f19" stroke="#f1f5f9" stroke-width="2"/>
+        return `<svg viewBox="0 0 180 62" width="100%" height="100%">
+          <path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/>
+          <path d="M62 27 L92 20 L108 27 Z" fill="#111827"/>
+          <rect x="8" y="30" width="20" height="5" rx="1" fill="${item.accent}"/>
+          <rect x="148" y="35" width="22" height="4" rx="1" fill="${item.accent}"/>
+          <circle cx="44" cy="46" r="10" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5"/>
+          <circle cx="136" cy="46" r="10" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5"/>
         </svg>`;
       }
-      return `<svg width="96" height="50" viewBox="0 0 96 50">
-        <rect x="8" y="7" width="80" height="36" rx="10" fill="${item.color}" opacity="0.28" stroke="${item.accent}" stroke-width="2"/>
-        <text x="48" y="31" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" letter-spacing="2">${item.team}</text>
+      return `<svg viewBox="0 0 150 64" width="100%" height="100%">
+        <circle cx="40" cy="32" r="20" fill="${item.color}" stroke="${item.accent}" stroke-width="3"/>
+        <text x="98" y="39" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="900">${item.team}</text>
       </svg>`;
     }
 
-    function rollCircuits2026() {
-      state.races = [...RACES_2026].sort(() => Math.random() - 0.5).slice(0, 3);
-      state.raceResults = [null, null, null];
-      document.getElementById("champBanner").className = "champ-banner";
+    function rollCircuits() {
+      state.circuits = [...CIRCUITS].sort(() => Math.random() - 0.5).slice(0, 3);
+      state.results = [null, null, null];
+      document.getElementById("banner").className = "banner";
       render();
     }
 
     function startSpin() {
       clearInterval(state.timer);
-      state.mode = "spinning";
+      state.mode = "spin";
       state.timer = setInterval(() => {
-        CATEGORIES.forEach(c => {
-          if (!state.locked[c.key]) state.picks[c.key] = rand(POOL[c.key]);
+        ALL_SLOTS.forEach(s => {
+          if (!state.locked[s.key]) state.picks[s.key] = pickRandom(POOL[s.key]);
         });
         render();
-      }, 110);
+      }, 105);
       render();
     }
 
     function startGame() {
-      CATEGORIES.forEach(c => {
-        state.locked[c.key] = false;
-        state.picks[c.key] = rand(POOL[c.key]);
+      ALL_SLOTS.forEach(s => {
+        state.locked[s.key] = false;
+        state.picks[s.key] = pickRandom(POOL[s.key]);
       });
-      rollCircuits2026();
-      document.getElementById("ratingBox").textContent = "Note : en cours...";
+      rollCircuits();
+      document.getElementById("ratingBtn").textContent = "Note : en cours...";
       startSpin();
     }
 
-    function onLockPress(e) {
+    function onStop(e) {
       e.preventDefault();
-      if (state.mode !== "spinning") return;
+      if (state.mode !== "spin") return;
       clearInterval(state.timer);
       state.mode = "pick";
       render();
     }
 
-    function onSlotPress(e, key) {
+    function onCardClick(e, key) {
       e.preventDefault();
       if (state.mode !== "pick" || state.locked[key]) return;
       state.locked[key] = true;
-      if (CATEGORIES.every(c => state.locked[c.key])) {
-        runRaces();
+      if (ALL_SLOTS.every(s => state.locked[s.key])) {
+        runSeason();
       } else {
         startSpin();
       }
     }
 
-    function runRaces() {
+    function runSeason() {
       state.mode = "racing";
       render();
-      const avg = Math.round(CATEGORIES.reduce((s, c) => s + state.picks[c.key].score, 0) / CATEGORIES.length);
-      const ptsMap = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
+      const avg = Math.round(ALL_SLOTS.reduce((acc, s) => acc + state.picks[s.key].score, 0) / ALL_SLOTS.length);
+      const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
       let total = 0;
 
       [0, 1, 2].forEach((i) => {
-        setTimeout(() => { state.raceResults[i] = { running: true }; render(); }, i * 950);
+        setTimeout(() => { state.results[i] = { running: true }; render(); }, i * 850);
         setTimeout(() => {
-          const d1 = Math.max(1, Math.min(8, (avg >= 94 ? 1 : 3) + Math.floor(Math.random() * 4) - 1));
-          let d2 = Math.max(1, Math.min(10, d1 + Math.floor(Math.random() * 4)));
-          if (d2 === d1) d2 = Math.min(10, d1 + 1);
-          const pts = (ptsMap[d1] || 0) + (ptsMap[d2] || 0);
+          const base = avg >= 93 ? 1 : avg >= 87 ? 4 : 7;
+          const p1 = Math.max(1, Math.min(10, base + Math.floor(Math.random() * 5) - 2));
+          let p2 = Math.max(1, Math.min(12, p1 + Math.floor(Math.random() * 4)));
+          if (p2 === p1) p2 = Math.min(12, p1 + 1);
+          const pts = (ptsTable[p1] || 0) + (ptsTable[p2] || 0);
           total += pts;
-          state.raceResults[i] = { d1, d2, pts };
+          state.results[i] = { p1, p2, pts };
           render();
 
           if (i === 2) {
             state.mode = "done";
-            const champ = total >= 88;
-            const banner = document.getElementById("champBanner");
-            banner.className = "champ-banner show" + (champ ? "" : " lost");
-            document.getElementById("champTitle").textContent = champ ? "🏆 CHAMPIONS DU MONDE 2026 !" : "Saison terminée — Pas de titre";
-            document.getElementById("champSub").textContent = `Total écurie : ${total} pts`;
-            document.getElementById("ratingBox").textContent = `NOTE FINALE : ${avg}/100`;
+            const champ = total >= 82;
+            const banner = document.getElementById("banner");
+            banner.className = "banner show" + (champ ? "" : " lost");
+            banner.textContent = champ
+              ? `🏆 CHAMPIONS 2026 ! Total : ${total} pts`
+              : `Saison terminée — Pas de titre (${total} pts)`;
+            document.getElementById("ratingBtn").textContent = `Note : ${avg}/100`;
             render();
           }
-        }, i * 950 + 650);
+        }, i * 850 + 550);
       });
+    }
+
+    function renderSlot(slot) {
+      const item = state.picks[slot.key];
+      const locked = state.locked[slot.key];
+      const pickable = state.mode === "pick" && !locked;
+      const cls = locked ? "locked" : pickable ? "pickable" : "";
+      const tag = locked ? "LOCK" : pickable ? "CHOISIR" : item.team;
+      return `
+        <div class="slot-wrap">
+          <div class="slot-label">${slot.label}</div>
+          <div class="slot-name">${item.name}</div>
+          <div class="card ${cls}" data-key="${slot.key}">
+            <div class="card-inner">${renderArt(slot.kind, item)}</div>
+            <div class="card-tag">${tag}</div>
+          </div>
+        </div>
+      `;
     }
 
     function render() {
-      const phase = document.getElementById("phaseBar");
-      const lockBtn = document.getElementById("lockBtn");
-      if (state.mode === "spinning") {
-        phase.className = "phase-bar";
-        phase.textContent = "Défilement actif — appuie sur LOCK / STOP.";
-        lockBtn.disabled = false;
+      const status = document.getElementById("statusBar");
+      const stopBtn = document.getElementById("stopBtn");
+      if (state.mode === "spin") {
+        status.textContent = "Défilement actif — clique LOCK / STOP.";
+        stopBtn.disabled = false;
       } else if (state.mode === "pick") {
-        phase.className = "phase-bar pick";
-        phase.textContent = "Choisis UNE case dorée pour la verrouiller.";
-        lockBtn.disabled = true;
+        status.textContent = "Clique sur UNE carte dorée pour la verrouiller.";
+        stopBtn.disabled = true;
       } else if (state.mode === "racing") {
-        phase.className = "phase-bar";
-        phase.textContent = "Courses 2026 en cours...";
-        lockBtn.disabled = true;
+        status.textContent = "Courses 2026 en cours...";
+        stopBtn.disabled = true;
       } else {
-        phase.className = "phase-bar done";
-        phase.textContent = "Équipe complète !";
-        lockBtn.disabled = true;
+        status.textContent = "Écurie complète !";
+        stopBtn.disabled = true;
       }
 
-      const racesEl = document.getElementById("races");
-      racesEl.innerHTML = state.races.map((r, i) => {
-        const res = state.raceResults[i];
-        const cls = res?.running ? "running" : res ? "done" : "";
-        const txt = res?.running ? "En course..." : res ? `D1:P${res.d1} D2:P${res.d2}<br>+${res.pts} pts` : `Course ${i + 1}`;
-        return `<div class="race-card ${cls}">
-          <div class="race-name">${r.name}</div>
-          <svg width="62" height="30" viewBox="0 0 62 30">
-            <path d="${r.path}" fill="none" stroke="${res ? "#f5c542" : "#94a3b8"}" stroke-width="2.4"/>
-          </svg>
-          <div class="race-res">${txt}</div>
-        </div>`;
+      document.getElementById("circuitsRow").innerHTML = state.circuits.map((c, i) => {
+        const r = state.results[i];
+        const info = r?.running ? "Course..." : r ? `P${r.p1}/P${r.p2} (+${r.pts})` : "—";
+        return `
+          <div class="circuit-box ${r && !r.running ? "done" : ""}">
+            <div class="circuit-name">${c.name}</div>
+            <svg viewBox="0 0 62 30" width="62" height="30">
+              <path d="${c.path}" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+            </svg>
+            <div class="circuit-pts">${info}</div>
+          </div>
+        `;
       }).join("");
 
-      const slotsEl = document.getElementById("slots");
-      slotsEl.innerHTML = "";
-      CATEGORIES.forEach(cat => {
-        const item = state.picks[cat.key];
-        if (!item) return;
-        const locked = state.locked[cat.key];
-        const canPick = state.mode === "pick" && !locked;
-        const div = document.createElement("div");
-        div.className = "slot " + (locked ? "locked" : canPick ? "choose-me" : "spinning");
-        div.innerHTML = `
-          <div class="slot-label">${cat.label}</div>
-          <div class="slot-visual" style="background:linear-gradient(135deg,${item.color}44,#10141e)">
-            ${drawVisual(cat.kind, item)}
-          </div>
-          <div class="slot-name">${item.name}</div>
-          <div class="slot-score">Note : ${item.score}/100</div>
-          <div class="slot-badge">${locked ? "✔ LOCK" : canPick ? "CHOISIR" : "Défile..."}</div>
-        `;
-        div.addEventListener("pointerdown", (e) => onSlotPress(e, cat.key));
-        slotsEl.appendChild(div);
+      document.getElementById("rowTop").innerHTML = TOP_SLOTS.map(renderSlot).join("");
+      document.getElementById("rowBottom").innerHTML = BOTTOM_SLOTS.map(renderSlot).join("");
+
+      document.querySelectorAll(".card").forEach(el => {
+        el.onpointerdown = (e) => onCardClick(e, el.dataset.key);
       });
     }
 
-    const lockBtn = document.getElementById("lockBtn");
-    lockBtn.addEventListener("pointerdown", onLockPress);
-    lockBtn.addEventListener("click", onLockPress);
-    document.getElementById("rerollCircuitsBtn").addEventListener("click", rollCircuits2026);
-    document.getElementById("restartBtn").addEventListener("click", startGame);
+    const stopBtn = document.getElementById("stopBtn");
+    stopBtn.addEventListener("pointerdown", onStop);
+    stopBtn.addEventListener("click", onStop);
+    document.getElementById("rerollCircuitsBtn").addEventListener("click", rollCircuits);
+    document.getElementById("resetBtn").addEventListener("click", startGame);
     startGame();
   </script>
 </body>
