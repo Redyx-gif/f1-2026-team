@@ -28,8 +28,53 @@
       padding: 10px;
       overflow-x: hidden;
     }
+
+    /* Caméra en arrière-plan plein écran */
+    #bgCamVideo {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      transform: scaleX(-1);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body.cam-active {
+      background: transparent;
+    }
+    body.cam-active #bgCamVideo {
+      display: block;
+    }
+    body.cam-active .phone {
+      background: rgba(20, 23, 32, 0.42);
+      border-color: rgba(225, 6, 0, 0.75);
+      backdrop-filter: blur(2px);
+    }
+    body.cam-active .status-bar,
+    body.cam-active .standings-panel,
+    body.cam-active .standings-col,
+    body.cam-active .mini-btn {
+      background: rgba(15, 23, 42, 0.58);
+    }
+    body.cam-active .circuit-box {
+      background: rgba(229, 231, 235, 0.72);
+    }
+    body.cam-active .circuit-box.classic {
+      background: rgba(254, 243, 199, 0.78);
+    }
+    body.cam-active .card {
+      background: rgba(255, 255, 255, 0.82);
+    }
+    body.cam-active .drawer {
+      background: rgba(18, 22, 34, 0.84);
+      backdrop-filter: blur(6px);
+    }
+
     .shell {
       position: relative;
+      z-index: 2;
       width: 100%;
       max-width: 484px;
       display: flex;
@@ -53,16 +98,11 @@
       font-size: 0.72rem;
       color: #cbd5e1;
     }
-    .top-left {
+    .top-left, .top-right {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-    }
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
     .badge-live {
       background: var(--red);
@@ -83,8 +123,13 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .cam-btn.on {
+      background: var(--red);
+      border-color: #fca5a5;
+      color: #fff;
+    }
     .credits-pill {
-      background: #1f1a0c;
+      background: rgba(31, 26, 12, 0.88);
       border: 1px solid var(--gold);
       color: var(--gold);
       font-weight: 900;
@@ -96,7 +141,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: #2a1030;
+      background: rgba(42, 16, 48, 0.86);
       border: 1px solid #ec4899;
       border-radius: 999px;
       padding: 2px 8px;
@@ -129,21 +174,15 @@
     .tab-heritage { background: linear-gradient(180deg, #f59e0b, #b45309); color: #111; }
     .tab-reserves { background: linear-gradient(180deg, #06b6d4, #1d4ed8); color: #fff; }
 
-    .drawer-backdrop, .cam-backdrop {
+    .drawer-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,.72);
+      background: rgba(0,0,0,.48);
       z-index: 40;
       justify-content: flex-end;
     }
-    .cam-backdrop {
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
-      z-index: 50;
-    }
-    .drawer-backdrop.open, .cam-backdrop.open { display: flex; }
+    .drawer-backdrop.open { display: flex; }
     .drawer {
       width: min(380px, 93vw);
       height: 100%;
@@ -179,7 +218,7 @@
     .drawer-note {
       font-size: 0.71rem;
       color: #cbd5e1;
-      background: #181f30;
+      background: rgba(24, 31, 48, 0.85);
       border-radius: 10px;
       padding: 8px;
       line-height: 1.38;
@@ -220,7 +259,7 @@
     .rarity-ruby   { background: linear-gradient(135deg, #581c87, #9d174d); color: #fbcfe8; border-color: #f43f5e; }
 
     .shop-card {
-      background: #181f30;
+      background: rgba(24, 31, 48, 0.88);
       border: 1.5px solid #9d174d;
       border-radius: 12px;
       padding: 9px;
@@ -262,86 +301,13 @@
     .shop-btn.equip { background: #2563eb; color: #fff; }
     .shop-btn.equipped { background: var(--green); color: #fff; }
 
-    /* Filtre caméra avant */
-    .cam-box {
-      width: 100%;
-      max-width: 400px;
-      background: #121622;
-      border: 2px solid var(--red);
-      border-radius: 20px;
-      padding: 12px;
-      box-shadow: 0 24px 60px rgba(0,0,0,.85);
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-    .cam-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #07090f;
-      border: 2px solid #334155;
-    }
-    #camVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-      display: block;
-    }
-    .cam-hud {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px;
-      border: 3px solid rgba(225, 6, 0, 0.8);
-      border-radius: 14px;
-    }
-    .cam-top {
-      align-self: flex-start;
-      background: var(--red);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-    .cam-bottom {
-      background: rgba(11, 12, 16, 0.84);
-      color: var(--gold);
-      font-size: 0.76rem;
-      font-weight: 900;
-      padding: 8px 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-    .cam-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .cam-actions button {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px;
-      font-weight: 900;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    #snapBtn { background: var(--gold); color: #111; }
-    #closeCamBtn { background: #334155; color: #fff; }
-
     .section-title {
       text-align: center;
       font-size: 1.05rem;
       font-weight: 900;
       letter-spacing: 0.3px;
       margin: 4px 0 8px;
+      text-shadow: 0 2px 8px rgba(0,0,0,.85);
     }
     .circuits-row {
       display: grid;
@@ -409,6 +375,7 @@
       align-items: flex-end;
       justify-content: center;
       margin-bottom: 2px;
+      text-shadow: 0 2px 6px rgba(0,0,0,.9);
     }
     .slot-name {
       font-size: 0.63rem;
@@ -421,6 +388,7 @@
       text-align: center;
       line-height: 1.08;
       margin-bottom: 4px;
+      text-shadow: 0 2px 6px rgba(0,0,0,.9);
     }
     .card {
       width: 100%;
@@ -526,6 +494,8 @@
   </style>
 </head>
 <body>
+  <video id="bgCamVideo" autoplay playsinline muted></video>
+
   <div class="shell">
     <div class="phone">
       <div class="top-bar">
@@ -534,7 +504,7 @@
           <span class="equipped-chip" id="equippedChip">Icône : Aucune</span>
         </div>
         <div class="top-right">
-          <button class="cam-btn" id="openCamBtn" type="button">📷 Cam</button>
+          <button class="cam-btn" id="toggleCamBtn" type="button">📷 Cam</button>
           <span class="credits-pill" id="creditsPill">0 CR</span>
         </div>
       </div>
@@ -577,25 +547,6 @@
       <button class="side-tab tab-icons" id="openIconsBtn" type="button">★ ICÔNES</button>
       <button class="side-tab tab-heritage" id="openHeritageBtn" type="button">🏛️ HÉRITAGE</button>
       <button class="side-tab tab-reserves" id="openReservesBtn" type="button">🧪 RÉSERVES</button>
-    </div>
-  </div>
-
-  <!-- Filtre Caméra Avant -->
-  <div class="cam-backdrop" id="camBackdrop" aria-hidden="true">
-    <div class="cam-box">
-      <div class="cam-stage">
-        <video id="camVideo" autoplay playsinline muted></video>
-        <div class="cam-hud" id="camHud">
-          <div class="cam-top">F1 2026 · FILTRE LIVE</div>
-          <div class="cam-bottom" id="camCaption">Icône : Aucune</div>
-        </div>
-        <canvas id="camCanvas" style="display:none;"></canvas>
-      </div>
-      <div class="cam-actions">
-        <button type="button" id="snapBtn">📸 Capturer</button>
-        <button type="button" id="closeCamBtn">✕ Fermer</button>
-      </div>
-      <img id="camPreview" alt="Aperçu photo" style="display:none;width:100%;border-radius:10px;margin-top:8px;" />
     </div>
   </div>
 
@@ -831,19 +782,42 @@
       reserveEquipped: null
     };
 
-    let camStream = null;
+    let bgCamStream = null;
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+    const bgCamVideo = document.getElementById("bgCamVideo");
 
-    function stopCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
+    function stopBgCam() {
+      if (bgCamStream) {
+        bgCamStream.getTracks().forEach(t => t.stop());
+        bgCamStream = null;
       }
-      const video = document.getElementById("camVideo");
-      if (video) video.srcObject = null;
+      bgCamVideo.srcObject = null;
+      document.body.classList.remove("cam-active");
+      toggleCamBtn.classList.remove("on");
+      toggleCamBtn.textContent = "📷 Cam";
     }
 
+    toggleCamBtn.addEventListener("click", async () => {
+      if (bgCamStream) {
+        stopBgCam();
+        return;
+      }
+      try {
+        bgCamStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "user" } },
+          audio: false
+        });
+        bgCamVideo.srcObject = bgCamStream;
+        document.body.classList.add("cam-active");
+        toggleCamBtn.classList.add("on");
+        toggleCamBtn.textContent = "📷 ON";
+      } catch {
+        document.getElementById("statusBar").textContent = "Caméra refusée ou indisponible (HTTPS requis).";
+      }
+    });
+
     function resetAllOnExit() {
-      stopCamera();
+      stopBgCam();
       wipeSessionStorage();
       state.credits = 0;
       state.owned.clear();
@@ -1375,7 +1349,6 @@
     const iconsBackdrop = document.getElementById("iconsBackdrop");
     const heritageBackdrop = document.getElementById("heritageBackdrop");
     const reservesBackdrop = document.getElementById("reservesBackdrop");
-    const camBackdrop = document.getElementById("camBackdrop");
 
     document.getElementById("openIconsBtn").addEventListener("click", () => { renderIconsShop(); iconsBackdrop.classList.add("open"); });
     document.getElementById("closeIconsBtn").addEventListener("click", () => iconsBackdrop.classList.remove("open"));
@@ -1388,70 +1361,6 @@
     document.getElementById("openReservesBtn").addEventListener("click", () => { renderReservesShop(); reservesBackdrop.classList.add("open"); });
     document.getElementById("closeReservesBtn").addEventListener("click", () => reservesBackdrop.classList.remove("open"));
     reservesBackdrop.addEventListener("click", (e) => { if (e.target === reservesBackdrop) reservesBackdrop.classList.remove("open"); });
-
-    document.getElementById("openCamBtn").addEventListener("click", async () => {
-      const eq = ICON_SHOP.find(i => i.id === state.equipped);
-      const avg = Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length);
-      const rar = getRarity(avg);
-      document.getElementById("camCaption").textContent =
-        `${eq ? "◆ " + eq.name : state.picks.livery?.name || "Écurie 2026"} · ${avg} OVR (${rar.label}) · ${state.credits} CR`;
-      document.getElementById("camPreview").style.display = "none";
-      camBackdrop.classList.add("open");
-
-      stopCamera();
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "user" } },
-          audio: false
-        });
-        document.getElementById("camVideo").srcObject = camStream;
-      } catch {
-        document.getElementById("camCaption").textContent = "Caméra indisponible ou refusée (HTTPS requis).";
-      }
-    });
-
-    document.getElementById("closeCamBtn").addEventListener("click", () => {
-      stopCamera();
-      camBackdrop.classList.remove("open");
-    });
-    camBackdrop.addEventListener("click", (e) => {
-      if (e.target === camBackdrop) {
-        stopCamera();
-        camBackdrop.classList.remove("open");
-      }
-    });
-
-    document.getElementById("snapBtn").addEventListener("click", () => {
-      const video = document.getElementById("camVideo");
-      const canvas = document.getElementById("camCanvas");
-      if (!video.videoWidth) return;
-
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext("2d");
-
-      ctx.save();
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      ctx.restore();
-
-      ctx.strokeStyle = "#e10600";
-      ctx.lineWidth = Math.max(8, canvas.width * 0.015);
-      ctx.strokeRect(0, 0, canvas.width, canvas.height);
-
-      const barH = Math.max(64, canvas.height * 0.11);
-      ctx.fillStyle = "rgba(11, 12, 16, 0.84)";
-      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
-
-      ctx.fillStyle = "#facc15";
-      ctx.font = `900 ${Math.round(barH * 0.35)}px system-ui, sans-serif`;
-      ctx.fillText(document.getElementById("camCaption").textContent, 18, canvas.height - barH * 0.36);
-
-      const img = document.getElementById("camPreview");
-      img.src = canvas.toDataURL("image/jpeg", 0.9);
-      img.style.display = "block";
-    });
 
     document.querySelectorAll("#heritageFilters .filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
