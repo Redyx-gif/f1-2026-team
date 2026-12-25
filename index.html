@@ -26,10 +26,18 @@
       justify-content: center;
       min-height: 100vh;
       padding: 10px;
+      overflow-x: hidden;
+    }
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 455px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
     }
     .phone {
-      width: 100%;
-      max-width: 430px;
+      flex: 1;
       background: #141720;
       border: 1px solid #2e3548;
       border-radius: 26px;
@@ -40,9 +48,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       margin-bottom: 8px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: #cbd5e1;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .badge-live {
       background: var(--red);
@@ -52,6 +66,133 @@
       border-radius: 999px;
       font-style: italic;
     }
+    .credits-pill {
+      background: #1f1a0c;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .equipped-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1b2232;
+      border: 1px solid #38435d;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    /* Onglet latéral Icônes */
+    .side-tab {
+      position: sticky;
+      top: 140px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      background: linear-gradient(180deg, #facc15, #d97706);
+      color: #111;
+      border: 0;
+      border-radius: 0 14px 14px 0;
+      padding: 12px 7px;
+      font-weight: 900;
+      font-size: 0.75rem;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.45);
+      z-index: 20;
+    }
+
+    /* Tiroir boutique icônes */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 40;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(360px, 92vw);
+      height: 100%;
+      background: #121622;
+      border-left: 2px solid var(--gold);
+      padding: 16px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #293249;
+      padding-bottom: 8px;
+    }
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .close-btn {
+      background: #1e2536;
+      color: #fff;
+      border: 1px solid #3c4763;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .drawer-note {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background: #181f30;
+      border-radius: 10px;
+      padding: 8px;
+      line-height: 1.35;
+    }
+    .shop-card {
+      background: #181f30;
+      border: 1.5px solid #2f3954;
+      border-radius: 12px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 9px;
+      align-items: center;
+    }
+    .shop-card.owned { border-color: #38bdf8; }
+    .shop-card.equipped { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,66,.25); }
+    .shop-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.15);
+      background: #0b0f19;
+    }
+    .shop-name { font-size: 0.84rem; font-weight: 900; }
+    .shop-meta { font-size: 0.68rem; color: #94a3b8; margin-top: 2px; }
+    .shop-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-btn.buy { background: var(--gold); color: #111; }
+    .shop-btn.buy:disabled { opacity: 0.4; cursor: not-allowed; }
+    .shop-btn.equip { background: #2563eb; color: #fff; }
+    .shop-btn.equipped { background: var(--green); color: #fff; }
+
     .section-title {
       text-align: center;
       font-size: 1.05rem;
@@ -213,8 +354,15 @@
     .standings-header {
       font-weight: 900;
       color: var(--gold);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       text-align: center;
+    }
+    .reward-line {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #4ade80;
+      margin-bottom: 6px;
     }
     .standings-grid {
       display: grid;
@@ -261,46 +409,81 @@
   </style>
 </head>
 <body>
-  <div class="phone">
-    <div class="top-bar">
-      <span class="badge-live">F1 2026</span>
-      <span>BUILDING THE BEST F1 TEAM!</span>
-    </div>
-
-    <div class="section-title">Racing Circuits:</div>
-    <div class="circuits-row" id="circuitsRow"></div>
-
-    <div class="mini-actions">
-      <button class="mini-btn" id="rerollCircuitsBtn" type="button">🎲 Nouveaux circuits</button>
-      <button class="mini-btn" id="ratingBtn" type="button">Note : --/100</button>
-    </div>
-
-    <div class="standings-panel" id="standingsPanel">
-      <div class="standings-header" id="standingsTitle"></div>
-      <div class="standings-grid">
-        <div class="standings-col">
-          <h3>Écuries (11)</h3>
-          <ol class="standings-list" id="teamStandings"></ol>
+  <div class="shell">
+    <div class="phone">
+      <div class="top-bar">
+        <div class="top-left">
+          <span class="badge-live">F1 2026</span>
+          <span class="equipped-chip" id="equippedChip">Icône : Aucune</span>
         </div>
-        <div class="standings-col">
-          <h3>Pilotes (Top + Toi)</h3>
-          <ol class="standings-list" id="driverStandings"></ol>
+        <span class="credits-pill" id="creditsPill">0 CR</span>
+      </div>
+
+      <div class="section-title">Racing Circuits:</div>
+      <div class="circuits-row" id="circuitsRow"></div>
+
+      <div class="mini-actions">
+        <button class="mini-btn" id="rerollCircuitsBtn" type="button">🎲 Nouveaux circuits</button>
+        <button class="mini-btn" id="ratingBtn" type="button">Note : --/100</button>
+      </div>
+
+      <div class="standings-panel" id="standingsPanel">
+        <div class="standings-header" id="standingsTitle"></div>
+        <div class="reward-line" id="rewardLine"></div>
+        <div class="standings-grid">
+          <div class="standings-col">
+            <h3>Écuries (11)</h3>
+            <ol class="standings-list" id="teamStandings"></ol>
+          </div>
+          <div class="standings-col">
+            <h3>Pilotes (Top + Toi)</h3>
+            <ol class="standings-list" id="driverStandings"></ol>
+          </div>
         </div>
+      </div>
+
+      <div class="status-bar" id="statusBar">Appuie sur LOCK / STOP pour figer.</div>
+
+      <div class="row-4" id="rowTop"></div>
+      <div class="row-2" id="rowBottom"></div>
+
+      <div class="controls">
+        <button class="btn-stop" id="stopBtn" type="button">⏸ LOCK / STOP</button>
+        <button class="btn-reset" id="resetBtn" type="button">↻ Rejouer</button>
       </div>
     </div>
 
-    <div class="status-bar" id="statusBar">Appuie sur LOCK / STOP pour figer.</div>
+    <button class="side-tab" id="openShopBtn" type="button">★ ICÔNES</button>
+  </div>
 
-    <div class="row-4" id="rowTop"></div>
-    <div class="row-2" id="rowBottom"></div>
-
-    <div class="controls">
-      <button class="btn-stop" id="stopBtn" type="button">⏸ LOCK / STOP</button>
-      <button class="btn-reset" id="resetBtn" type="button">↻ Rejouer</button>
-    </div>
+  <!-- Boutique latérale d'icônes -->
+  <div class="drawer-backdrop" id="shopBackdrop" aria-hidden="true">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <h2>Boutique d’icônes</h2>
+        <button class="close-btn" id="closeShopBtn" type="button">✕</button>
+      </div>
+      <div class="drawer-note">
+        Gagne des <strong>CR</strong> en remportant des titres :
+        <strong>+150 CR</strong> Constructeurs (1er), <strong>+100 CR</strong> Pilotes (1er), <strong>+30 CR</strong> Top 3.
+      </div>
+      <div id="shopList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
   </div>
 
   <script>
+    const STORAGE_KEY = "f1_2026_icons_save_v1";
+
+    const ICON_SHOP = [
+      { id: "senna", name: "Ayrton Senna", era: "1984–1994", code: "SEN", price: 180, color: "#facc15", accent: "#16a34a" },
+      { id: "schumacher", name: "Michael Schumacher", era: "1991–2012", code: "MSC", price: 220, color: "#e10600", accent: "#f8fafc" },
+      { id: "vettel", name: "Sebastian Vettel", era: "2007–2022", code: "VET", price: 160, color: "#1e41ff", accent: "#f59e0b" },
+      { id: "button", name: "Jenson Button", era: "2000–2017", code: "BUT", price: 140, color: "#f8fafc", accent: "#2563eb" },
+      { id: "fangio", name: "Juan Manuel Fangio", era: "1950–1958", code: "FAN", price: 250, color: "#eab308", accent: "#111827" },
+      { id: "prost", name: "Alain Prost", era: "1980–1993", code: "PRO", price: 170, color: "#ef4444", accent: "#facc15" },
+      { id: "lauda", name: "Niki Lauda", era: "1971–1985", code: "LAU", price: 170, color: "#dc2626", accent: "#ffffff" }
+    ];
+
     const CIRCUITS = [
       { name: "Melbourne", path: "M10 24 L20 9 L37 7 L54 16 L45 26 L21 26 Z" },
       { name: "Shanghai", path: "M9 22 L28 8 L53 10 L46 24 L18 25 Z" },
@@ -394,16 +577,56 @@
     ];
     const ALL_SLOTS = [...TOP_SLOTS, ...BOTTOM_SLOTS];
 
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { credits: 0, owned: [], equipped: null };
+        const parsed = JSON.parse(raw);
+        return {
+          credits: Number(parsed.credits) || 0,
+          owned: Array.isArray(parsed.owned) ? parsed.owned : [],
+          equipped: parsed.equipped || null
+        };
+      } catch {
+        return { credits: 0, owned: [], equipped: null };
+      }
+    }
+
+    const save = loadSave();
+
     const state = {
       circuits: [],
       results: [null, null, null],
       picks: {},
       locked: {},
       mode: "spin",
-      timer: null
+      timer: null,
+      credits: save.credits,
+      owned: new Set(save.owned),
+      equipped: save.equipped
     };
 
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          credits: state.credits,
+          owned: [...state.owned],
+          equipped: state.equipped
+        }));
+      } catch {}
+    }
+
     const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function renderLegendSvg(icon) {
+      return `<svg viewBox="0 0 60 60" width="100%" height="100%">
+        <rect width="60" height="60" fill="#101726"/>
+        <circle cx="30" cy="22" r="10" fill="#e8be9e"/>
+        <path d="M12 60 C12 38, 48 38, 48 60 Z" fill="${icon.color}"/>
+        <rect x="8" y="4" width="44" height="10" rx="4" fill="${icon.accent}"/>
+        <text x="30" y="12" text-anchor="middle" fill="#111" font-size="7.5" font-weight="900">${icon.code}</text>
+      </svg>`;
+    }
 
     function renderArt(kind, item) {
       if (kind === "person") {
@@ -433,6 +656,62 @@
         <circle cx="36" cy="32" r="14" fill="${item.color}" stroke="${item.accent}" stroke-width="2.5"/>
         <text x="96" y="39" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${item.team}</text>
       </svg>`;
+    }
+
+    function renderEconomyBar() {
+      document.getElementById("creditsPill").textContent = `${state.credits} CR`;
+      const eq = ICON_SHOP.find(i => i.id === state.equipped);
+      document.getElementById("equippedChip").textContent = eq ? `★ ${eq.name}` : "Icône : Aucune";
+    }
+
+    function renderShop() {
+      const list = document.getElementById("shopList");
+      list.innerHTML = ICON_SHOP.map(icon => {
+        const owned = state.owned.has(icon.id);
+        const equipped = state.equipped === icon.id;
+        const canAfford = state.credits >= icon.price;
+        let btn = `<button class="shop-btn buy" data-buy="${icon.id}" ${canAfford ? "" : "disabled"}>${icon.price} CR</button>`;
+        if (equipped) {
+          btn = `<button class="shop-btn equipped" data-equip="${icon.id}">Équipée</button>`;
+        } else if (owned) {
+          btn = `<button class="shop-btn equip" data-equip="${icon.id}">Équiper</button>`;
+        }
+        return `
+          <div class="shop-card ${owned ? "owned" : ""} ${equipped ? "equipped" : ""}">
+            <div class="shop-avatar">${renderLegendSvg(icon)}</div>
+            <div>
+              <div class="shop-name">${icon.name}</div>
+              <div class="shop-meta">${icon.era} · ${icon.code}</div>
+            </div>
+            ${btn}
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-buy]").forEach(b => {
+        b.addEventListener("click", () => {
+          const icon = ICON_SHOP.find(i => i.id === b.dataset.buy);
+          if (!icon || state.owned.has(icon.id) || state.credits < icon.price) return;
+          state.credits -= icon.price;
+          state.owned.add(icon.id);
+          state.equipped = icon.id;
+          persistSave();
+          renderEconomyBar();
+          renderShop();
+          render();
+        });
+      });
+
+      list.querySelectorAll("[data-equip]").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = b.dataset.equip;
+          state.equipped = state.equipped === id ? null : id;
+          persistSave();
+          renderEconomyBar();
+          renderShop();
+          render();
+        });
+      });
     }
 
     function rollCircuits() {
@@ -507,11 +786,31 @@
         { name: state.picks.driver2.name, pts: myD2Pts, isMe: true }
       ].sort((a, b) => b.pts - a.pts).slice(0, 10);
 
-      const myRank = teamTable.findIndex(t => t.isMe) + 1;
+      const myTeamRank = teamTable.findIndex(t => t.isMe) + 1;
+      const myBestDriverRank = Math.min(
+        driverTable.findIndex(d => d.name === state.picks.driver1.name && d.isMe) + 1 || 99,
+        driverTable.findIndex(d => d.name === state.picks.driver2.name && d.isMe) + 1 || 99
+      );
+
+      let reward = 0;
+      const parts = [];
+      if (myTeamRank === 1) { reward += 150; parts.push("Titre Constructeurs +150 CR"); }
+      if (myBestDriverRank === 1) { reward += 100; parts.push("Titre Pilotes +100 CR"); }
+      if (reward === 0 && myTeamRank <= 3) { reward += 30; parts.push(`Top 3 Écurie +30 CR`); }
+
+      state.credits += reward;
+      persistSave();
+      renderEconomyBar();
+      renderShop();
+
       document.getElementById("standingsTitle").textContent =
-        myRank === 1
+        myTeamRank === 1
           ? `🏆 CHAMPIONS 2026 (1er — ${myTotal} pts)`
-          : `Classement Final — Ton écurie ${myRank}e (${myTotal} pts)`;
+          : `Classement Final — Ton écurie ${myTeamRank}e (${myTotal} pts)`;
+
+      document.getElementById("rewardLine").textContent = reward > 0
+        ? `💰 Récompense : ${parts.join(" · ")}`
+        : "Aucun titre cette saison — réessaie pour gagner des CR !";
 
       document.getElementById("teamStandings").innerHTML = teamTable
         .map(t => `<li class="${t.isMe ? "me" : ""}">${t.code} — ${t.pts} pts</li>`)
@@ -563,14 +862,15 @@
       const locked = state.locked[slot.key];
       const pickable = state.mode === "pick" && !locked;
       const cls = locked ? "locked" : pickable ? "pickable" : "";
-      const tag = locked ? "LOCK" : pickable ? "CHOISIR" : item.team;
+      const eq = ICON_SHOP.find(i => i.id === state.equipped);
+      const badgeText = (slot.key === "principal" && eq) ? `★ ${eq.code}` : (locked ? "LOCK" : pickable ? "CHOISIR" : item.team);
       return `
         <div class="slot-wrap">
           <div class="slot-label">${slot.label}</div>
           <div class="slot-name">${item.name}</div>
           <div class="card ${cls}" data-key="${slot.key}">
             <div class="card-inner">${renderArt(slot.kind, item)}</div>
-            <div class="card-tag">${tag}</div>
+            <div class="card-tag">${badgeText}</div>
           </div>
         </div>
       `;
@@ -589,7 +889,7 @@
         status.textContent = "Courses 2026 en cours...";
         stopBtn.disabled = true;
       } else {
-        status.textContent = "Saison terminée — Classements affichés !";
+        status.textContent = "Saison terminée — Classements & CR mis à jour !";
         stopBtn.disabled = true;
       }
 
@@ -615,11 +915,31 @@
       });
     }
 
+    const shopBackdrop = document.getElementById("shopBackdrop");
+    document.getElementById("openShopBtn").addEventListener("click", () => {
+      renderShop();
+      shopBackdrop.classList.add("open");
+      shopBackdrop.setAttribute("aria-hidden", "false");
+    });
+    document.getElementById("closeShopBtn").addEventListener("click", () => {
+      shopBackdrop.classList.remove("open");
+      shopBackdrop.setAttribute("aria-hidden", "true");
+    });
+    shopBackdrop.addEventListener("click", (e) => {
+      if (e.target === shopBackdrop) {
+        shopBackdrop.classList.remove("open");
+        shopBackdrop.setAttribute("aria-hidden", "true");
+      }
+    });
+
     const stopBtn = document.getElementById("stopBtn");
     stopBtn.addEventListener("pointerdown", onStop);
     stopBtn.addEventListener("click", onStop);
     document.getElementById("rerollCircuitsBtn").addEventListener("click", rollCircuits);
     document.getElementById("resetBtn").addEventListener("click", startGame);
+
+    renderEconomyBar();
+    renderShop();
     startGame();
   </script>
 </body>
